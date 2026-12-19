@@ -503,7 +503,7 @@ const firebaseConfig = {
 /* ================================================================================ */
 
 const $=s=>document.querySelector(s);
-const H=64,T0=360,T1=1440;
+const H=64,T0=0,T1=1440;
 const TYPES=[
   ['散步','mint'],['快走','mint'],
   ['慢跑','sky'],['骑行','sky'],
@@ -518,7 +518,7 @@ const DEFAULT_PLAN=[{id:'train',t:'完成训练'},{id:'walk',t:'饭后走 10 分
 const COLORS=['pink','mint','sky','lav','peach','sun'];
 const WD=['日','一','二','三','四','五','六'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
@@ -975,12 +975,12 @@ function col(n){
   let extra='';
   const tn=tzNow(tzOf(n));if(cur===tn.key&&tn.min>=T0)extra+=`<div class="now" style="top:${(tn.min-T0)/60*H}px"></div>`;
   const tzl=`<span class="tzl">${esc(tzLabel(tzOf(n)))} · 现在 ${fmt(tn.min)}</span>`;
-  const hrs=Array.from({length:19},(_,i)=>`<span style="top:${i*H}px">${6+i}:00</span>`).join('');
+  const hrs=Array.from({length:(T1-T0)/60+1},(_,i)=>`<span style="top:${i*H}px">${fmt(T0+i*60)}</span>`).join('');
   const seg=tzl+(me?`<div class="seg" role="group" aria-label="谁能看到我的记录"><button data-vis="1" aria-pressed="${myPublic}">公开给房间</button><button data-vis="0" aria-pressed="${!myPublic}">只有我看</button></div>`:'');
   return `<section class="pc c-${c}${me?'':' ro'}"><div class="ph">${companion(n,day,tn)}<div><h2>${esc(n)}${me?'（我）':''}</h2>${seg}</div><div class="m"><span class="n">${mins(n,cur)}</span><span class="small">分钟已打勾</span></div></div>
   <div class="pb">${cheerRow(n,me)}${tasks}
   <div class="tlh"><h3>时间轴</h3>${me?'<button class="add" id="add">＋ 新增锻炼</button>':''}</div>
-  <div class="tlw"><div class="hours" style="height:${(T1-T0)/60*H}px">${hrs}</div><div class="track${me?' mine':''}" ${me?'id="track"':''} style="height:${(T1-T0)/60*H}px">${blocks}${extra}</div></div>
+  <div class="tlw" data-view="${esc(JSON.stringify([n,cur,tzOf(n),tn.key]))}"><div class="hours" style="height:${(T1-T0)/60*H}px">${hrs}</div><div class="track${me?' mine':''}" ${me?'id="track"':''} style="height:${(T1-T0)/60*H}px">${blocks}${extra}</div></div>
   ${!me&&!(day.b||[]).length?'<p class="empty">今天还没有记录</p>':''}</div></section>`;
 }
 function planHTML(n,me,day){
@@ -1074,13 +1074,22 @@ async function commitEntry(remove=false){
 }
 $('#confirmEntry').onclick=()=>commitEntry();
 $('#edel').onclick=()=>commitEntry(true);
-function rerender(keepFocus){
+function rerender(keepFocus,centerNow=false){
   const f=document.activeElement,id=f&&f.id,pos=f&&f.selectionStart;
   const cols=$('#cols'),sl=cols.scrollLeft;
-  const sc=document.querySelector('.track.mine')?.parentElement?.scrollTop;
+  const positions=new Map();
+  for(const pane of cols.querySelectorAll('.tlw'))positions.set(pane.dataset.view,pane.scrollTop);
   render();
   cols.scrollLeft=sl;
-  const w=document.querySelector('.track.mine')?.parentElement;if(w&&sc!=null)w.scrollTop=sc;
+  for(const pane of cols.querySelectorAll('.tlw')){
+    const line=pane.querySelector('.now');
+    if(line&&(centerNow||!positions.has(pane.dataset.view))){
+      const offset=line.getBoundingClientRect().top-pane.getBoundingClientRect().top;
+      pane.scrollTop+=offset-pane.clientHeight/2;
+    }else if(positions.has(pane.dataset.view)){
+      pane.scrollTop=positions.get(pane.dataset.view);
+    }
+  }
   if(keepFocus&&id){const el=document.getElementById(id);if(el){el.focus({preventScroll:true});if(pos!=null&&el.setSelectionRange)try{el.setSelectionRange(pos,pos)}catch(e){}}}
 }
 function arrows(){const c=$('#cols');$('#cl').disabled=c.scrollLeft<=4;$('#cr').disabled=c.scrollLeft+c.clientWidth>=c.scrollWidth-4}
@@ -1115,7 +1124,7 @@ document.addEventListener('input',e=>{
 });
 $('#prev').onclick=()=>{cur=addDays(cur,-1);watchWeek();rerender()};
 $('#next').onclick=()=>{cur=addDays(cur,1);watchWeek();rerender()};
-$('#today').onclick=()=>{cur=TODAY;watchWeek();rerender()};
+$('#today').onclick=()=>{cur=TODAY;watchWeek();rerender(false,true)};
 setInterval(()=>{if(!prof||!store)return;const t=tzNow(prof.tz).key;if(t!==TODAY){const was=cur===TODAY;TODAY=t;if(was){cur=t;watchWeek()}}if(!document.activeElement?.closest?.('.item.edit'))rerender()},60000);
 
 /* ---------- 进入房间 ---------- */
