@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一起动起来</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fdf5f8;--ink:#33283b;--mute:#7a6d84;--card:#fff;--line:#f0e2ea;
+--pink:#f8c8dc;--pinkd:#c23a73;--peach:#fcd3c1;--peachd:#b0482c;--sun:#fbeaa0;--sund:#8a6100;--mint:#bfe9d6;--mintd:#17805f;--sky:#c4e1f7;--skyd:#1d66aa;--lav:#d9cdf7;--lavd:#5443c4;--acc:#ff5a8f;
+--hd:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;--num:"Nunito",system-ui,sans-serif;--sh:0 10px 30px -18px rgba(120,60,100,.35)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.n{font-family:var(--num);font-weight:800}
+.small{font-size:14px;color:var(--mute)}
+.c-pink{--c:var(--pink);--cd:var(--pinkd)}.c-peach{--c:var(--peach);--cd:var(--peachd)}.c-sun{--c:var(--sun);--cd:var(--sund)}.c-mint{--c:var(--mint);--cd:var(--mintd)}.c-sky{--c:var(--sky);--cd:var(--skyd)}.c-lav{--c:var(--lav);--cd:var(--lavd)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#fbd3e4 0%,#fde0d0 40%,#fdf0bf 75%,#d6f0e4 100%);padding:clamp(26px,4vw,48px) max(5vw,16px) 26px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{width:260px;height:260px;right:-60px;top:-90px;background:radial-gradient(circle at 35% 35%,#fff7 0 18%,#d9cdf7 19% 100%);opacity:.8}
+.hero::after{width:150px;height:150px;right:180px;bottom:-70px;background:radial-gradient(circle at 35% 35%,#fff8 0 18%,#c4e1f7 19% 100%);opacity:.85}
+.in{position:relative;max-width:1200px;margin:0 auto;z-index:1}
+.hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 24px}
+h1{font-size:clamp(38px,6vw,56px)}
+.sub{margin:.5em 0 0;color:var(--mute)}
+.who{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.av{display:inline-flex;align-items:center;gap:8px;background:#fffc;border-radius:99px;padding:4px 12px 4px 4px;font-size:15px}
+.av i{width:30px;height:30px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-style:normal;font-family:var(--hd);font-size:16px;color:var(--cd)}
+.nav{display:flex;align-items:center;gap:8px;background:#fffa;border-radius:20px;padding:6px}
+.nav button{border:0;background:var(--card);border-radius:14px;min-width:44px;min-height:44px;padding:0 14px;box-shadow:var(--sh)}
+#dlabel{font-family:var(--hd);font-size:24px;min-width:7.5em;text-align:center}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:20px}
+.wd{border:0;border-radius:18px;background:#fffb;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;box-shadow:var(--sh)}
+.wd .n{font-size:17px}
+.bars{display:flex;gap:4px;height:38px;align-items:flex-end}
+.bars i{width:12px;border-radius:6px;background:var(--cd);min-height:4px;opacity:.85}
+.bars i.z{background:#e9dde5;opacity:1}
+.wd[aria-pressed=true]{background:var(--card);box-shadow:0 0 0 3px var(--ink) inset}
+.wd.today .w{color:var(--acc);font-weight:700}
+.status{font-size:13px;color:var(--mute);margin-top:12px}
+.nav button{white-space:nowrap}#dlabel{white-space:nowrap}
+@media(max-width:520px){.nav{width:100%;justify-content:space-between}#dlabel{font-size:19px;min-width:0}.nav button{padding:0 10px}.week{gap:4px}.wd{padding:6px 1px 8px;font-size:11.5px;border-radius:14px}.wd .n{font-size:13px}}
+</style>
+<header class="hero">
+<div class="in">
+  <div class="hrow">
+    <div>
+      <h1>一起动起来</h1>
+      <div class="who" id="who"></div>
+    </div>
+    <div class="nav"><button id="prev" aria-label="前一天">‹</button><span id="dlabel">今天</span><button id="next" aria-label="后一天">›</button><button id="today">今天</button></div>
+  </div>
+  <div class="week" id="week"></div>
+  <div class="status" id="status">正在连接…</div>
+</div>
+</header>
+
+<style>
+main{max-width:1200px;margin:0 auto;padding:20px max(5vw,16px) 56px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.chead h2{font-size:24px}
+.arrows{display:flex;gap:8px}
+.arrows button{border:0;width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font-size:20px}
+.arrows button:disabled{opacity:.35;cursor:default}
+.cols{display:flex;gap:20px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
+.cols>.pc{flex:0 0 calc((100% - 20px)/2);scroll-snap-align:start}
+@media(max-width:760px){.cols>.pc{flex-basis:88%}}
+.seg{display:inline-flex;background:#fff9;border-radius:99px;padding:3px;margin-top:6px}
+.seg button{border:0;background:none;border-radius:99px;padding:4px 10px;font-size:13px;min-height:32px}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:700;color:var(--cd)}
+.av.lock{opacity:.75}
+.tzl{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
+.privnote{margin:0 0 10px;font-size:13px;color:var(--cd);background:#fff9;border-radius:12px;padding:6px 10px}
+.pc{background:var(--card);border-radius:28px;box-shadow:var(--sh);overflow:hidden}
+.ph{background:var(--c);padding:16px 18px;display:flex;align-items:center;gap:12px}
+.ph .big{width:52px;height:52px;border-radius:50%;background:#fff9;display:grid;place-items:center;font-family:var(--hd);font-size:26px;color:var(--cd);flex:none}
+.ph h2{font-size:26px}
+.ph .m{margin-left:auto;text-align:right;line-height:1.1}
+.ph .m .n{font-size:30px;display:block;color:var(--cd)}
+.pb{padding:14px 16px 18px}
+.plh{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.plh h3{font-size:20px}
+.plh .cnt{font:800 14px var(--num);color:var(--cd)}
+.pbar{flex:1;height:8px;border-radius:99px;background:var(--bg);overflow:hidden;max-width:160px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--cd));border-radius:99px}
+.editbtn{margin-left:auto;border:0;background:none;color:var(--cd);font-size:14px;min-height:36px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.items{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:12px;padding:9px 2px;min-height:48px;font-size:15px}
+.items>li{border-bottom:1px dashed var(--line)}.items>li:last-child{border-bottom:0}
+label.item{cursor:pointer}
+.item input[type=checkbox],.item .bx{appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--cd) 30%,var(--line));margin:0;flex:none;display:grid;place-items:center;background:var(--card);transition:background .15s}
+.item input[type=checkbox]:checked,.item .bx.on{background:var(--c);border-color:var(--c)}
+.item input[type=checkbox]:checked::after,.item .bx.on::after{content:"";width:6px;height:11px;border:solid var(--cd);border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
+.item.on .lbl{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--cd) 45%,transparent)}
+.item.edit input[type=text]{flex:1;font-size:16px;min-height:40px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg)}
+.item.edit button{border:0;background:var(--bg);border-radius:12px;min-width:44px;min-height:40px;color:var(--mute)}
+.item.edit #paddbtn{background:var(--c);color:var(--cd);font-weight:700}
+.noplan{color:var(--mute);font-size:14px;padding:8px 2px}
+.tlh{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}
+.tlh h3{font-size:20px}
+.add{border:0;border-radius:14px;background:var(--c);min-height:42px;padding:0 14px;color:var(--cd);font-weight:700}
+.tlw{display:grid;grid-template-columns:44px minmax(0,1fr);max-height:560px;overflow-y:auto;border-radius:16px;background:var(--bg);padding:8px 6px 8px 0}
+.hours{position:relative}
+.hours span{position:absolute;right:8px;transform:translateY(-50%);font:700 11px var(--num);color:var(--mute)}
+.track{position:relative;border-radius:12px;background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 40px)}
+.track.mine{touch-action:none;cursor:crosshair}
+.blk{position:absolute;left:4px;right:4px;border-radius:12px;overflow:hidden;display:flex;box-shadow:0 4px 10px -6px rgba(0,0,0,.25)}
+.blk .bo{flex:1;border:0;background:none;text-align:left;padding:3px 9px;font-size:12.5px;line-height:1.3;display:flex;flex-wrap:wrap;gap:0 6px;align-content:flex-start;overflow:hidden}
+.blk .bo b{font-size:13.5px}
+.blk .t{font-family:var(--num);font-weight:800}
+.blk .btk{flex:none;width:36px;border:0;background:#fff8;display:grid;place-items:center;font-weight:800;color:var(--mute)}
+.blk.done .btk{background:var(--mintd);color:#fff}
+.blk.sel{box-shadow:0 0 0 3px var(--ink)}
+.ro .btk{cursor:default}
+.ghost{position:absolute;left:4px;right:4px;border-radius:12px;background:#ff5a8f33;border:2px dashed var(--acc);pointer-events:none;display:grid;place-items:center;font:800 12px var(--num)}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--acc);pointer-events:none}
+.ty-sky{background:var(--sky)}.ty-peach{background:var(--peach)}.ty-sun{background:var(--sun)}.ty-lav{background:var(--lav)}.ty-mint{background:var(--mint)}.ty-pink{background:var(--pink)}
+.ed{margin-top:14px;border-radius:20px;padding:14px;background:var(--bg)}
+.ed[hidden]{display:none}
+.edt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.edt .n{font-size:24px}
+.rng{display:grid;grid-template-columns:2.6em minmax(0,1fr) 3.2em;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ty{border:0;border-radius:99px;padding:5px 11px;min-height:36px;font-size:13.5px}
+.ty[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink) inset;font-weight:700}
+#note{width:100%;margin-top:10px;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.edb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.edb button{border:0;border-radius:14px;min-height:44px;padding:0 16px}
+#edone{background:var(--mint)}#edone[aria-pressed=true]{background:var(--mintd);color:#fff}
+#edel{background:var(--pink)}#eclose{background:var(--card);border:2px solid var(--line)}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:10px}
+footer{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px) 40px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+footer button{border:0;background:var(--card);border-radius:14px;min-height:40px;padding:0 14px;box-shadow:var(--sh);font-size:14px}
+</style>
+<main><div class="chead"><h2>今天大家练了什么</h2><div class="arrows"><button id="cl" aria-label="往左看">‹</button><button id="cr" aria-label="往右看">›</button></div></div><div class="cols" id="cols" tabindex="0" aria-label="每个人的记录，可以左右滑动"></div></main>
+<footer><span class="small" id="room"></span><button id="leave">换房间 / 名字 / 时区</button></footer>
+
+<style>
+.setup{position:fixed;inset:0;background:#fdf5f8f2;display:grid;place-items:center;padding:16px;z-index:9}
+.setup[hidden]{display:none}
+.sc{width:min(440px,100%);background:var(--card);border-radius:28px;padding:26px 24px;box-shadow:var(--sh)}
+.sc h2{font-size:30px;margin-bottom:6px}
+.sc label{display:block;margin-top:14px;font-size:14px;color:var(--mute)}
+.sc select{width:100%;margin-top:6px;font-size:16px;min-height:46px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg)}
+.sc input[type=text]{width:100%;margin-top:6px;font-size:16px;min-height:46px;border:2px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--bg)}
+.sw{display:flex;gap:10px;margin-top:8px}
+.sw button{width:42px;height:42px;border-radius:50%;border:3px solid transparent;background:var(--c)}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+#go{margin-top:20px;width:100%;border:0;border-radius:16px;min-height:50px;background:var(--acc);color:#fff;font-size:17px;font-weight:700}
+</style>
+<div class="setup" id="setup" hidden>
+  <form class="sc" id="sform">
+    <h2>进入房间</h2>
+    <label for="sroom">房间口令</label><input type="text" id="sroom" required maxlength="40" placeholder="比如：milktea-2027">
+    <label for="sname">你的名字</label><input type="text" id="sname" required maxlength="12" placeholder="比如：Bedi">
+    <label for="spin">个人密码</label><input type="text" id="spin" required minlength="4" maxlength="40" placeholder="至少 4 位，换设备时填一样的" autocomplete="off">
+    <label for="stz">你的时区</label><select id="stz"></select>
+    <label>你的颜色</label><div class="sw" id="sw"></div>
+    <button id="go" type="submit">开始</button>
+  </form>
+</div>
+
+<script type="module">
+/* ===== 把 Firebase 控制台里「项目设置 → 你的应用 → SDK 配置」整段粘贴到这里 ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDkzIku0EeO-hmmdToFXY3ZUOdL5XAUf-g",
+  authDomain: "supersuper-2636.firebaseapp.com",
+  projectId: "supersuper-2636",
+  storageBucket: "supersuper-2636.firebasestorage.app",
+  messagingSenderId: "337309053618",
+  appId: "1:337309053618:web:7323504292348499354fab"
+};
+/* ================================================================================ */
+
+const $=s=>document.querySelector(s);
+const H=40,T0=360,T1=1440;
+const TYPES=[['走走有氧','sky'],['健身房有氧','sky'],['家庭力量','peach'],['水瓶力量','peach'],['健身房力量','peach'],['核心','sun'],['靠墙静蹲','sun'],['拉伸','lav'],['饭后走','mint'],['其他','pink']];
+const DEFAULT_PLAN=[{id:'train',t:'完成训练'},{id:'walk',t:'饭后走 10 分钟'},{id:'sit',t:'靠墙静蹲'},{id:'sleep',t:'12 点前睡'}];
+const COLORS=['pink','mint','sky','lav','peach','sun'];
+const WD=['日','一','二','三','四','五','六'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const monOf=k=>addDays(k,-((fromKey(k).getDay()+6)%7));
+const tcolor=t=>(TYPES.find(x=>x[0]===t)||TYPES[9])[1];
+const snap=m=>Math.min(T1,Math.max(T0,Math.round(m/15)*15));
+const TZS=[['America/New_York','美东时间'],['America/Chicago','美中时间'],['America/Denver','美山地时间'],['America/Los_Angeles','美西时间'],['America/Toronto','多伦多时间'],['Asia/Shanghai','北京时间'],['Asia/Hong_Kong','香港时间'],['Asia/Taipei','台北时间'],['Asia/Singapore','新加坡时间'],['Asia/Tokyo','东京时间'],['Asia/Seoul','首尔时间'],['Europe/London','伦敦时间'],['Europe/Paris','巴黎时间'],['Europe/Berlin','柏林时间'],['Australia/Sydney','悉尼时间']];
+const LOCALTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York'}catch(e){return 'America/New_York'}})();
+const tzLabel=tz=>(TZS.find(x=>x[0]===tz)||[tz,tz.split('/').pop().replace(/_/g,' ')+' 时间'])[1];
+function tzNow(tz){
+  try{const o={};new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>o[x.type]=x.value);
+    return{key:o.year+'-'+o.month+'-'+o.day,min:(+o.hour%24)*60+(+o.minute)}}
+  catch(e){const d=new Date();return{key:keyOf(d),min:d.getHours()*60+d.getMinutes()}}
+}
+const safeId=s=>String(s).trim().replace(/[\/\s#?\[\]]+/g,'-').slice(0,40);
+async function hashKey(s){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
+  catch(e){let a=7,b=13;for(const c of s){a=(a*31+c.charCodeAt(0))>>>0;b=(b*131+c.charCodeAt(0))>>>0}return 'k'+a.toString(16)+b.toString(16)}
+}
+
+let prof=null;try{prof=JSON.parse(localStorage.getItem('together-profile')||'null')}catch(e){}
+let TODAY=keyOf(new Date());
+let cur=TODAY,sel=null,lastType='走走有氧',drag=null;
+let members={},roomDocs={},myDocs={},myPublic=true,privKey='',myPlan=DEFAULT_PLAN.map(x=>({...x})),editingPlan=false,planTimer=null;
+const timers={};
+const DEMO=!firebaseConfig.apiKey||firebaseConfig.apiKey==='PASTE_HERE';
+const setStatus=t=>$('#status').textContent=t;
+const did=(name,k)=>name+'__'+k;
+
+/* ---------- 存储层 ---------- */
+let store;
+async function makeStore(){
+  if(DEMO){
+    let L={pub:{},priv:{},vis:true,plan:null};try{L=Object.assign(L,JSON.parse(localStorage.getItem('together-demo2')||'{}'))}catch(e){}
+    const keep=()=>{try{localStorage.setItem('together-demo2',JSON.stringify(L))}catch(e){}};
+    const mates=[['小伙伴','mint','Asia/Shanghai'],['室友','sky','America/Los_Angeles'],['同门','lav','Asia/Shanghai']];
+    const seed=(n,k,i,j)=>({name:n,date:k,b:[{id:n+i,s:1080+60*j+(i%2)*30,e:1110+60*j+(i%2)*30,t:TYPES[(i+j*3)%9][0],n:'',d:(i+j)%3!==0}],k:{train:(i+j)%2===0,walk:true,sit:i%3===j%3,sleep:false}});
+    let cb=null,wk=null;
+    const emit=()=>{if(!cb)return;const out={};for(let i=0;i<7;i++){const k=addDays(wk,i);mates.forEach(([n],j)=>{if(j<2)out[did(n,k)]=seed(n,k,i,j)})}
+      Object.values(L.pub).forEach(d=>{if(d.date>=wk&&d.date<=addDays(wk,6))out[did(d.name,d.date)]=d});
+      const mine={};Object.entries(L.priv).forEach(([k,d])=>{mine[did(prof.name,k)]=d});cb(out,L.vis?null:mine,false)};
+    return{demo:true,
+      join(p){myPublic=L.vis;if(L.plan)myPlan=L.plan;members={[p.name]:{name:p.name,color:p.color,tz:p.tz,visible:L.vis}};mates.forEach(([n,c,tz],j)=>members[n]={name:n,color:c,tz,visible:j<2,plan:j===0?[{id:'a',t:'跳绳 500 下'},{id:'walk',t:'饭后走 10 分钟'},{id:'b',t:'背单词'}]:undefined});onMembers()},
+      savePlan(list){L.plan=list;keep()},
+      watch(mon,f){cb=f;wk=mon;emit()},
+      save(k,data){if(myPublic)L.pub[did(prof.name,k)]=data;else L.priv[k]=data;keep()},
+      async setVisible(v){
+        if(!v){Object.keys(L.pub).forEach(id=>{const d=L.pub[id];if(d.name===prof.name){L.priv[d.date]=d;delete L.pub[id]}})}
+        else{Object.entries(L.priv).forEach(([k,d])=>{L.pub[did(prof.name,k)]={...d,name:prof.name,date:k}});L.priv={}}
+        L.vis=v;myPublic=v;members[prof.name].visible=v;keep();emit()}
+    };
+  }
+  const V='10.12.2';
+  const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},fs]=await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
+  const app=initializeApp(firebaseConfig),auth=getAuth(app);
+  const db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache()});
+  await new Promise((res,rej)=>{onAuthStateChanged(auth,u=>{if(u)res(u)});signInAnonymously(auth).catch(rej)});
+  const roomLogs=fs.collection(db,'rooms',prof.room,'logs');
+  const privLogs=fs.collection(db,'private',privKey,'logs');
+  const memRef=fs.doc(db,'rooms',prof.room,'members',prof.name);
+  const privPlanRef=fs.doc(db,'private',privKey,'meta','plan');
+  let unR=null,unM=null,cb=null,wk=null,lastRoom={},lastMine={};
+  const sub=()=>{
+    if(unR)unR();if(unM)unM();unM=null;
+    const sun=addDays(wk,6);
+    unR=fs.onSnapshot(fs.query(roomLogs,fs.where('date','>=',wk),fs.where('date','<=',sun)),s=>{lastRoom={};s.forEach(d=>{lastRoom[d.id]=d.data()});cb(lastRoom,myPublic?null:lastMine,s.metadata.fromCache)},e=>setStatus('读取失败：'+e.code+'，检查 Firestore 规则'));
+    if(!myPublic)unM=fs.onSnapshot(fs.query(privLogs,fs.where('date','>=',wk),fs.where('date','<=',sun)),s=>{lastMine={};s.forEach(d=>{lastMine[did(prof.name,d.id)]=d.data()});cb(lastRoom,lastMine,s.metadata.fromCache)},e=>setStatus('读取私密记录失败：'+e.code));
+  };
+  return{
+    join(p){
+      fs.onSnapshot(fs.collection(db,'rooms',prof.room,'members'),s=>{members={};s.forEach(d=>{members[d.id]=d.data()});
+        const me=members[prof.name];
+        if(me&&me.visible!==false&&Array.isArray(me.plan)&&!planTimer&&!editingPlan)myPlan=me.plan.map(x=>({...x}));
+        if(!me)fs.setDoc(memRef,{name:p.name,color:p.color,tz:p.tz,visible:true,at:fs.serverTimestamp()},{merge:true});
+        else{if(me.color!==p.color||me.tz!==p.tz)fs.setDoc(memRef,{color:p.color,tz:p.tz},{merge:true});const v=me.visible!==false;if(v!==myPublic){myPublic=v;if(wk)sub()}}
+        onMembers()});
+      fs.onSnapshot(privPlanRef,s=>{if(!myPublic&&s.exists()&&!planTimer&&!editingPlan){myPlan=(s.data().items||[]).map(x=>({...x}));rerender(true)}});
+    },
+    savePlan(list){return myPublic?fs.setDoc(memRef,{plan:list},{merge:true}):fs.setDoc(privPlanRef,{items:list})},
+    watch(mon,f){cb=f;wk=mon;sub()},
+    save(k,data){const d={...data,at:fs.serverTimestamp()};return myPublic?fs.setDoc(fs.doc(roomLogs,did(prof.name,k)),d):fs.setDoc(fs.doc(privLogs,k),d)},
+    async setVisible(v){
+      if(!v){const s=await fs.getDocs(fs.query(roomLogs,fs.where('name','==',prof.name)));
+        for(const d of s.docs){const x=d.data();await fs.setDoc(fs.doc(privLogs,x.date),x);await fs.deleteDoc(d.ref)}}
+      else{const s=await fs.getDocs(privLogs);
+        for(const d of s.docs){await fs.setDoc(fs.doc(roomLogs,did(prof.name,d.id)),{...d.data(),name:prof.name,date:d.id});await fs.deleteDoc(d.ref)}}
+      if(v)await fs.setDoc(memRef,{visible:true,plan:myPlan},{merge:true});
+      else{await fs.setDoc(privPlanRef,{items:myPlan});await fs.setDoc(memRef,{visible:false,plan:fs.deleteField()},{merge:true})}
+      myPublic=v;sub();
+    }
+  };
+}
+
+/* ---------- 数据 ---------- */
+const peek=(name,k)=>(name===prof.name?(myPublic?roomDocs:myDocs):roomDocs)[did(name,k)]||{name,date:k,b:[],k:{}};
+const mine=k=>{const m=myPublic?roomDocs:myDocs,id=did(prof.name,k);if(!m[id])m[id]={name:prof.name,date:k,b:[],k:{}};return m[id]};
+const mins=(name,k)=>(peek(name,k).b||[]).filter(b=>b.d).reduce((a,b)=>a+(b.e-b.s),0);
+function save(k){
+  const id=did(prof.name,k);clearTimeout(timers[id]);
+  timers[id]=setTimeout(async()=>{
+    const d=mine(k);
+    try{await store.save(k,{name:prof.name,date:k,b:d.b,k:d.k});setStatus(store.demo?'演示模式：数据只存在这台设备上':'已保存 ✓')}catch(e){setStatus('保存失败：'+(e.code||e.message))}
+    timers[id]=null;
+  },500);
+}
+let watchedMon=null;
+function watchWeek(force){
+  const mon=monOf(cur);if(mon===watchedMon&&!force)return;watchedMon=mon;
+  store.watch(mon,(room,priv,cache)=>{
+    const keepMine=m=>{Object.keys(timers).forEach(id=>{if(timers[id]&&m[id]===undefined&&(myPublic?roomDocs:myDocs)[id])m[id]=(myPublic?roomDocs:myDocs)[id]})};
+    const r={...room};if(myPublic){Object.keys(timers).forEach(id=>{if(timers[id])r[id]=roomDocs[id]})}
+    roomDocs=r;
+    if(priv){const m={...priv};if(!myPublic)Object.keys(timers).forEach(id=>{if(timers[id])m[id]=myDocs[id]});myDocs=m}
+    if(!store.demo)setStatus(cache?'离线中，联网后会自动同步':'已同步 ✓');
+    rerender(true);
+  });
+}
+const others=()=>Object.keys(members).filter(n=>n!==prof.name).sort();
+const shown=()=>[prof.name,...others().filter(n=>members[n].visible!==false)];
+const tzOf=n=>n===prof.name?prof.tz:((members[n]&&members[n].tz)||prof.tz);
+const colorOf=n=>(members[n]&&members[n].color)||(n===prof.name?prof.color:'mint');
+function onMembers(){rerender(true)}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  if(!prof)return;
+  const ps=shown(),hid=others().filter(n=>members[n].visible===false);
+  $('#who').innerHTML=ps.map(n=>`<span class="av c-${colorOf(n)}"><i>${esc(n.slice(0,1))}</i>${esc(n)}${n===prof.name?'（我'+(myPublic?'':' · 私密')+'）':''}</span>`).join('')
+    +hid.map(n=>`<span class="av lock c-${colorOf(n)}"><i>${esc(n.slice(0,1))}</i>${esc(n)} · 私密中</span>`).join('');
+  const d=fromKey(cur);
+  $('#dlabel').textContent=(cur===TODAY?'今天 · ':'')+(d.getMonth()+1)+'月'+d.getDate()+'日 周'+WD[d.getDay()];
+  const mon=monOf(cur),bw=Math.max(5,Math.min(12,Math.floor(64/ps.length)));let w='';
+  for(let i=0;i<7;i++){const k=addDays(mon,i),dd=fromKey(k);
+    w+=`<button class="wd${k===TODAY?' today':''}" data-k="${k}" aria-pressed="${k===cur}"><span class="w">周${WD[dd.getDay()]}</span><span class="n">${dd.getMonth()+1}/${dd.getDate()}</span><span class="bars">${ps.map(n=>{const m=mins(n,k);return `<i class="c-${colorOf(n)}${m?'':' z'}" style="width:${bw}px;height:${Math.max(4,Math.min(38,m/60*38))}px" title="${esc(n)} ${m} 分钟"></i>`}).join('')}</span></button>`}
+  $('#week').innerHTML=w;
+  $('#cols').innerHTML=ps.map(n=>col(n)).join('');
+  arrows();
+}
+function col(n){
+  const me=n===prof.name,day=peek(n,cur),c=colorOf(n);
+  const tasks=planHTML(n,me,day);
+  const blocks=(day.b||[]).map(x=>{const top=(x.s-T0)/60*H,ht=Math.max(22,(x.e-x.s)/60*H);return `<div class="blk ty-${tcolor(x.t)}${x.d?' done':''}${me&&x.id===sel?' sel':''}" style="top:${top}px;height:${ht}px"><button class="bo"${me?` data-id="${esc(x.id)}"`:' tabindex="-1"'}><span class="t">${fmt(x.s)}–${fmt(x.e)}</span><b>${esc(x.t)}</b>${x.n?'<span>'+esc(x.n)+'</span>':''}</button><button class="btk"${me?` data-tk="${esc(x.id)}" aria-label="打勾"`:' tabindex="-1" aria-hidden="true"'}>✓</button></div>`}).join('');
+  let extra='';
+  if(me&&drag)extra+=`<div class="ghost" style="top:${(drag.s-T0)/60*H}px;height:${(drag.e-drag.s)/60*H}px">${fmt(drag.s)}–${fmt(drag.e)}</div>`;
+  const tn=tzNow(tzOf(n));if(cur===tn.key&&tn.min>=T0)extra+=`<div class="now" style="top:${(tn.min-T0)/60*H}px"></div>`;
+  const tzl=`<span class="tzl">${esc(tzLabel(tzOf(n)))} · 现在 ${fmt(tn.min)}</span>`;
+  const hrs=Array.from({length:19},(_,i)=>`<span style="top:${i*H}px">${6+i}:00</span>`).join('');
+  const seg=tzl+(me?`<div class="seg" role="group" aria-label="谁能看到我的记录"><button data-vis="1" aria-pressed="${myPublic}">公开给房间</button><button data-vis="0" aria-pressed="${!myPublic}">只有我看</button></div>`:'');
+  return `<section class="pc c-${c}${me?'':' ro'}"><div class="ph"><span class="big">${esc(n.slice(0,1))}</span><div><h2>${esc(n)}${me?'（我）':''}</h2>${seg}</div><div class="m"><span class="n">${mins(n,cur)}</span><span class="small">分钟已打勾</span></div></div>
+  <div class="pb">${tasks}
+  <div class="tlh"><h3>时间轴</h3>${me?'<button class="add" id="add">＋ 添加一段</button>':''}</div>
+  <div class="tlw"><div class="hours" style="height:${(T1-T0)/60*H}px">${hrs}</div><div class="track${me?' mine':''}" ${me?'id="track"':''} style="height:${(T1-T0)/60*H}px">${blocks}${extra}</div></div>
+  ${me?edHTML():((day.b||[]).length?'':'<p class="empty">今天还没有记录</p>')}</div></section>`;
+}
+function planHTML(n,me,day){
+  const plan=me?myPlan:((members[n]&&members[n].plan)||DEFAULT_PLAN);const k=day.k||{};
+  const done=plan.filter(x=>k[x.id]).length,pct=plan.length?Math.round(done/plan.length*100):0;
+  const head=`<div class="plh"><h3>${me?'我的计划':'TA 的计划'}</h3><span class="cnt">${done}/${plan.length}</span><span class="pbar"><i style="width:${pct}%"></i></span>${me?`<button class="editbtn" id="pedit">${editingPlan?'完成':'编辑计划'}</button>`:''}</div>`;
+  if(me&&editingPlan)return head+`<ul class="items">${plan.map(x=>`<li class="item edit"><input type="text" id="pi-${esc(x.id)}" data-pid="${esc(x.id)}" value="${esc(x.t)}" maxlength="30" aria-label="计划项"><button data-pdel="${esc(x.id)}" aria-label="删除这一项">✕</button></li>`).join('')}<li class="item edit"><input type="text" id="padd" placeholder="加一项，比如：拉伸 10 分钟" maxlength="30" aria-label="新的计划项"><button id="paddbtn">加</button></li></ul>`;
+  if(!plan.length)return head+'<p class="noplan">还没有计划项，点「编辑计划」加几条。</p>';
+  return head+`<ul class="items">${plan.map(x=>{const on=!!k[x.id];return me?`<li><label class="item${on?' on':''}"><input type="checkbox" data-t="${esc(x.id)}"${on?' checked':''}><span class="lbl">${esc(x.t)}</span></label></li>`:`<li class="item${on?' on':''}"><span class="bx${on?' on':''}"></span><span class="lbl">${esc(x.t)}</span></li>`}).join('')}</ul>`;
+}
+function savePlan(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{try{await store.savePlan(myPlan.map(x=>({id:x.id,t:x.t})))}catch(e){setStatus('计划保存失败：'+(e.code||e.message))}planTimer=null},500)}
+function addPlan(){const el=$('#padd');const t=el&&el.value.trim();if(!t)return;myPlan.push({id:'p'+Date.now().toString(36),t});savePlan();rerender();const n=$('#padd');if(n)n.focus()}
+function edHTML(){
+  const x=peek(prof.name,cur).b.find(b=>b.id===sel);
+  if(!x)return '<div id="edwrap"></div>';
+  return `<div id="edwrap" class="ed"><div class="edt"><span class="n">${fmt(x.s)}–${fmt(x.e)}</span><span class="small">${x.e-x.s} 分钟</span></div>
+  <div class="rng"><label for="es">开始</label><input type="range" id="es" min="360" max="1425" step="15" value="${x.s}"><span class="n">${fmt(x.s)}</span></div>
+  <div class="rng"><label for="ee">结束</label><input type="range" id="ee" min="375" max="1440" step="15" value="${x.e}"><span class="n">${fmt(x.e)}</span></div>
+  <div class="types">${TYPES.map(t=>`<button class="ty ty-${t[1]}" data-ty="${t[0]}" aria-pressed="${x.t===t[0]}">${t[0]}</button>`).join('')}</div>
+  <input id="note" type="text" placeholder="备注，比如：水瓶版 3 轮" aria-label="备注" value="${esc(x.n||'')}">
+  <div class="edb"><button id="edone" aria-pressed="${!!x.d}">${x.d?'已完成 ✓':'完成了 ✓'}</button><button id="eclose">收起</button><button id="edel">删除这段</button></div></div>`;
+}
+function rerender(keepFocus){
+  const f=document.activeElement,id=f&&f.id,pos=f&&f.selectionStart;
+  const cols=$('#cols'),sl=cols.scrollLeft;
+  const sc=document.querySelector('.track.mine')?.parentElement?.scrollTop;
+  render();
+  cols.scrollLeft=sl;
+  const w=document.querySelector('.track.mine')?.parentElement;if(w&&sc!=null)w.scrollTop=sc;
+  if(keepFocus&&id){const el=document.getElementById(id);if(el){el.focus({preventScroll:true});if(pos!=null&&el.setSelectionRange)try{el.setSelectionRange(pos,pos)}catch(e){}}}
+}
+function arrows(){const c=$('#cols');$('#cl').disabled=c.scrollLeft<=4;$('#cr').disabled=c.scrollLeft+c.clientWidth>=c.scrollWidth-4}
+const step=dir=>{const c=$('#cols'),p=c.querySelector('.pc');c.scrollBy({left:dir*((p?p.offsetWidth:300)+20),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('#cl').onclick=()=>step(-1);$('#cr').onclick=()=>step(1);
+$('#cols').addEventListener('scroll',arrows,{passive:true});
+$('#cols').addEventListener('keydown',e=>{if(e.target!==$('#cols'))return;if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
+addEventListener('resize',arrows);
+
+/* ---------- 交互 ---------- */
+function create(s,e){
+  const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),s,e,t:lastType,n:'',d:false};
+  mine(cur).b.push(x);sel=x.id;save(cur);rerender();
+}
+document.addEventListener('pointerdown',e=>{
+  if(!prof||!store)return;const tr=e.target.closest('#track');if(!tr||e.target.closest('.blk'))return;
+  const r=tr.getBoundingClientRect(),m=Math.min(T1-15,Math.floor((T0+(e.clientY-r.top)/H*60)/15)*15);
+  drag={a:m,s:m,e:m+15};tr.setPointerCapture(e.pointerId);rerender();
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;const tr=$('#track');if(!tr)return;
+  const r=tr.getBoundingClientRect(),m=snap(T0+(e.clientY-r.top)/H*60);
+  if(m>drag.a){drag.s=drag.a;drag.e=Math.max(drag.a+15,m)}else{drag.s=Math.max(T0,m);drag.e=drag.a+15}
+  const g=tr.querySelector('.ghost');if(g){g.style.top=(drag.s-T0)/60*H+'px';g.style.height=(drag.e-drag.s)/60*H+'px';g.textContent=fmt(drag.s)+'–'+fmt(drag.e)}
+});
+document.addEventListener('pointerup',()=>{if(!drag)return;let {s,e}=drag;drag=null;if(e-s<30){e=Math.min(T1,s+30);s=e-30}create(s,e)});
+document.addEventListener('pointercancel',()=>{if(drag){drag=null;rerender()}});
+let switching=false;
+document.addEventListener('click',async e=>{
+  if(!prof||!store)return;
+  const w=e.target.closest('.wd');if(w){cur=w.dataset.k;sel=null;watchWeek();rerender();return}
+  const v=e.target.closest('[data-vis]');
+  if(v){const want=v.dataset.vis==='1';if(want===myPublic||switching)return;switching=true;setStatus(want?'正在把你的记录改成公开…':'正在把你的记录改成私密…');
+    try{await store.setVisible(want);setStatus(want?'已公开，房间里的人能看到你的记录':'已改成私密，只有你能看到')}catch(err){setStatus('切换失败：'+(err.code||err.message))}
+    switching=false;rerender();return}
+  if(e.target.id==='pedit'){editingPlan=!editingPlan;rerender();return}
+  if(e.target.id==='paddbtn'){addPlan();return}
+  const pd=e.target.closest('[data-pdel]');if(pd){myPlan=myPlan.filter(x=>x.id!==pd.dataset.pdel);savePlan();rerender();return}
+  if(e.target.id==='add'){const tn=tzNow(prof.tz);let s=cur===TODAY?Math.ceil(tn.min/15)*15:1080;s=Math.min(T1-30,Math.max(T0,s));create(s,s+30);return}
+  const o=e.target.closest('.bo[data-id]');if(o){sel=o.dataset.id===sel?null:o.dataset.id;rerender();return}
+  const tk=e.target.closest('.btk[data-tk]');if(tk){const x=mine(cur).b.find(b=>b.id===tk.dataset.tk);if(x){x.d=!x.d;save(cur);rerender()}return}
+  const ty=e.target.closest('.ty');if(ty){const x=mine(cur).b.find(b=>b.id===sel);if(x){x.t=lastType=ty.dataset.ty;save(cur);rerender()}return}
+  const x=mine(cur).b.find(b=>b.id===sel);
+  if(e.target.id==='edone'&&x){x.d=!x.d;save(cur);rerender();return}
+  if(e.target.id==='eclose'){sel=null;rerender();return}
+  if(e.target.id==='edel'){const d=mine(cur);d.b=d.b.filter(b=>b.id!==sel);sel=null;save(cur);rerender();return}
+});
+document.addEventListener('change',e=>{if(!prof||!store)return;const t=e.target.dataset&&e.target.dataset.t;if(!t)return;mine(cur).k[t]=e.target.checked;save(cur);rerender()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='padd'){e.preventDefault();addPlan()}});
+document.addEventListener('input',e=>{
+  if(!prof||!store)return;
+  if(e.target.dataset&&e.target.dataset.pid){const x=myPlan.find(p=>p.id===e.target.dataset.pid);if(x){x.t=e.target.value;savePlan()}return}
+  if(e.target.id==='padd')return;
+  const x=mine(cur).b.find(b=>b.id===sel);if(!x)return;
+  if(e.target.id==='es'){x.s=Math.min(+e.target.value,x.e-15);save(cur);rerender(true)}
+  else if(e.target.id==='ee'){x.e=Math.max(+e.target.value,x.s+15);save(cur);rerender(true)}
+  else if(e.target.id==='note'){x.n=e.target.value;save(cur);rerender(true)}
+});
+$('#prev').onclick=()=>{cur=addDays(cur,-1);sel=null;watchWeek();rerender()};
+$('#next').onclick=()=>{cur=addDays(cur,1);sel=null;watchWeek();rerender()};
+$('#today').onclick=()=>{cur=TODAY;sel=null;watchWeek();rerender()};
+setInterval(()=>{if(!prof||!store)return;const t=tzNow(prof.tz).key;if(t!==TODAY){const was=cur===TODAY;TODAY=t;if(was){cur=t;watchWeek()}}if(!drag&&!document.activeElement?.closest?.('#edwrap'))rerender()},60000);
+
+/* ---------- 进入房间 ---------- */
+let pick=prof?.color||'pink';
+const drawSw=()=>$('#sw').innerHTML=COLORS.map(c=>`<button type="button" class="c-${c}" data-c="${c}" aria-pressed="${c===pick}" aria-label="${c}"></button>`).join('');
+$('#sw').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){pick=b.dataset.c;drawSw()}});
+const fillTz=sel=>{const list=TZS.some(x=>x[0]===LOCALTZ)?TZS:[[LOCALTZ,tzLabel(LOCALTZ)],...TZS];$('#stz').innerHTML=list.map(([v,l])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}（${esc(v)}）</option>`).join('')};
+$('#leave').onclick=()=>{$('#sroom').value=prof?.room||'';$('#sname').value=prof?.name||'';$('#spin').value='';fillTz(prof?.tz||LOCALTZ);drawSw();$('#setup').hidden=false};
+$('#sform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const room=safeId($('#sroom').value),name=safeId($('#sname').value),pin=$('#spin').value.trim();if(!room||!name||pin.length<4)return;
+  prof={room,name,color:pick,pin,tz:$('#stz').value||LOCALTZ};try{localStorage.setItem('together-profile',JSON.stringify(prof))}catch(e){}
+  location.reload();
+});
+
+(async()=>{
+  if(!prof||!prof.pin){drawSw();fillTz(prof?.tz||LOCALTZ);if(prof){$('#sroom').value=prof.room;$('#sname').value=prof.name}$('#setup').hidden=false;setStatus(DEMO?'演示模式：还没填 Firebase 配置':'');return}
+  if(!prof.tz)prof.tz=LOCALTZ;
+  TODAY=tzNow(prof.tz).key;cur=TODAY;
+  $('#room').textContent='房间：'+prof.room+' · '+tzLabel(prof.tz);
+  try{
+    privKey=await hashKey(prof.room+'|'+prof.name+'|'+prof.pin);
+    store=await makeStore();
+    store.join(prof);
+    setStatus(store.demo?'演示模式：还没填 Firebase 配置，「小伙伴」「室友」是示例数据':'连接中…');
+    watchWeek(true);rerender();
+  }catch(e){setStatus('连接 Firebase 失败：'+(e.code||e.message)+'。检查配置和匿名登录是否开启。')}
+})();
+</script>
+</body>
+</html>
