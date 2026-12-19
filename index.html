@@ -63,7 +63,7 @@ h1{font-size:clamp(38px,6vw,56px)}
     <div class="nav"><button id="calendar" aria-label="打开我的运动月历" title="我的运动月历" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="23" rx="6" fill="#fff9ef" stroke="#915e52" stroke-width="1.6"/><path d="M4 13V11Q4 7 9 7H23Q28 7 28 11V13" fill="#ffa6b6"/><path d="M10 4v5m12-5v5" stroke="#915e52" stroke-linecap="round" stroke-width="3"/><path d="M10 17h1m5 0h1m5 0h1M10 23h1m5 0h1" stroke="#a37870" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="23" r="3" fill="#ff889e"/></svg></button><button id="prev" aria-label="前一天">‹</button><span id="dlabel">今天</span><button id="next" aria-label="后一天">›</button><button id="today">今天</button></div>
   </div>
   <div class="week" id="week"></div>
-  <div class="status" role="status"><span id="roomSync"></span><span id="status">正在连接…</span></div>
+  <div class="status"><span class="syncLine"><span id="roomSync" role="status"></span><button id="guideOpen" title="使用指南" aria-label="查看使用指南" aria-haspopup="dialog" aria-controls="guide" disabled><span>?</span></button></span><span id="status" role="status">正在连接…</span></div>
 </div>
 </header>
 
@@ -83,7 +83,14 @@ main{max-width:1200px;margin:0 auto;padding:20px max(5vw,16px) 56px}
 #friends{flex:1;overflow-x:auto;display:flex;align-items:flex-start;gap:20px;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:18px}
 #friends>.pc{flex:0 0 100%;scroll-snap-align:start}
 @media(min-width:761px){#cols:has(#friends){overflow:visible;scroll-snap-type:none;padding-bottom:6px}}
-@media(max-width:760px){#pairPicker:not([hidden]){display:none}}
+@media(max-width:760px){
+  .chead:has(#pairPicker:not([hidden])){flex-direction:column;align-items:stretch;gap:13px}
+  #pairPicker:not([hidden]){margin-right:auto;white-space:nowrap;gap:2px}
+  #pairName{max-width:min(38vw,13em)}
+  .pairSelect{padding-right:12px;gap:5px}
+  .pairSelect:after{margin-left:3px;flex:none}
+  #pairFace,.arrows button{flex:none}
+}
 .arrows button{border:0;width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font-size:20px}
 .arrows button:disabled{opacity:.35;cursor:default}
 .cols{display:flex;gap:20px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
@@ -152,7 +159,7 @@ footer button{border:0;background:var(--card);border-radius:14px;min-height:40px
   </span>
 </label>
 <button id="cl" aria-label="往左看">‹</button><button id="cr" aria-label="往右看">›</button></div></div><div class="cols" id="cols" tabindex="0" aria-label="每个人的记录，可以左右滑动"></div></main>
-<footer><span class="small" id="room"></span><button id="leave">换房间 / 名字 / 头像 / 时区</button><button id="logout">退出登录</button><button id="restoreOld" hidden>找回旧私密记录</button><span class="small" id="restoreResult" role="status"></span></footer>
+<footer><span class="small" id="room"></span><button id="leave">换房间 / 名字 / 头像 / 时区</button><button id="logout">退出登录</button><button id="restoreOld" hidden>找回旧私密记录</button><span class="small" id="restoreResult" role="status"></span><p class="updateLine">持续更新中</p></footer>
 
 <style>
 :root{--ink:#513c3b;--mute:#806f72;--bg:#fff9f5;--line:#f2e8e4;--acc:#fa7588;--sh:0 6px 16px -7px #834a4526;--pink:#ffd1dc;--pinkd:#b64161;--mint:#bcebd9;--lav:#ddd4ff}
@@ -512,6 +519,61 @@ dialog button:hover,.cheer:hover,#calendar:hover{background:#ffe1e6}
   <label class="completed"><input type="checkbox" id="edone">已完成锻炼</label>
   <div id="entryError" role="alert"></div>
   <div class="entryActions"><button id="edel" hidden>删除</button><button id="eclose">取消</button><button id="confirmEntry" disabled>确认保存</button></div>
+</dialog>
+
+<style>
+.status{align-items:center}
+.syncLine{display:inline;overflow-wrap:anywhere}
+#guideOpen{display:inline-grid;place-items:center;vertical-align:middle;margin:-4px 0 -4px 3px;width:28px;height:28px;border:0;background:transparent;padding:0;color:#835563}
+#guideOpen span{display:grid;place-items:center;width:19px;height:19px;font:800 14px/1 var(--num);border:1px solid #be868a;background:#ffffffbf;border-radius:50%}
+#guideOpen:hover span{background:#ffecf1;color:#a53b63}
+.updateLine{flex:0 0 100%;text-align:center;font-size:13px;letter-spacing:.09em;color:#8b7173;margin:12px 0 0}
+.updateLine::before,.updateLine::after{content:"✦";color:#f29dac;margin:0 10px}
+#guide{padding:0;width:min(460px,94vw);max-height:92dvh;overscroll-behavior:contain}
+.guideTop{display:flex;align-items:center;gap:14px;position:relative;padding:18px 46px 18px 22px;background:linear-gradient(110deg,#ffdeea,#ffe8cd 58%,#e0f6e3)}
+.guideTop h2{font-size:28px}
+#guidePet{width:74px;flex:none}
+#guideClose{position:absolute;right:12px;top:12px;border-radius:50%;background:#fffc;font:800 22px var(--num)}
+.guideList{list-style:none;padding:0 24px;margin:6px 0}
+.guideList li{display:flex;align-items:center;gap:14px;padding:12px 0}
+.guideList li+li{border-top:1px dashed #efdfda}
+.guideList svg{flex:none;width:39px}
+.guideList strong{font-size:15px}
+.guideList p{margin:2px 0 0;font-size:14px;line-height:1.55;color:#735e60}
+.guideBottom{padding:0 24px 16px}
+#guideOK{width:100%;font-weight:700;font-size:16px;min-height:46px;color:white;background:linear-gradient(100deg,#e76587,#ee8065);border-radius:16px}
+.guideOptions{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:13px;margin-top:9px;color:var(--mute)}
+.guideOptions label{cursor:pointer;display:flex;align-items:center;gap:7px;min-height:34px}
+#guideMute{accent-color:#ce5374;margin:0;width:17px;height:17px}
+.guideMobile{display:none}
+@media(max-width:760px){.guideDesktop{display:none}.guideMobile{display:inline}}
+@media(max-width:450px){
+.guideTop{padding:15px 38px 15px 16px;gap:9px}
+.guideTop h2{font-size:23px}
+#guidePet{width:56px}
+.guideList{padding:0 16px}
+.guideList li{gap:10px;padding:10px 0}
+.guideList svg{width:32px}
+.guideBottom{padding:0 16px 10px}
+}
+</style>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="guideTop">
+    <span class="pose" id="guidePet" aria-hidden="true"></span>
+    <h2 id="guideTitle">使用指南</h2>
+    <button id="guideClose" aria-label="关闭使用指南">×</button>
+  </div>
+  <ul class="guideList">
+    <li data-art="2"><div><strong>定个小计划</strong><p>点「编辑计划」调整清单，完成一项就勾一项。</p></div></li>
+    <li data-art="5"><div><strong>记录一次锻炼</strong><p>点「新增锻炼」，选好时间和类型后点「确认保存」。勾选「已完成锻炼」才会累计分钟数。</p></div></li>
+    <li data-art="0"><div><strong>回看运动日历</strong><p>点日期旁的小日历查看整月记录。时间轴上的粉线标出每个人的当地时间。</p></div></li>
+    <li data-art="1"><div><strong>和朋友一起打卡</strong><p><span class="guideDesktop">用「想看谁？」选择并排查看的朋友。</span><span class="guideMobile">点「想看谁？」直达好友卡片，也可以左右滑动或点箭头切换。</span>双方公开时可以互送贴纸。选「只有我看」就能隐藏自己的记录。</p></div></li>
+  </ul>
+  <div class="guideBottom">
+    <button id="guideOK">知道啦</button>
+    <div class="guideOptions"><label><input type="checkbox" id="guideMute">下次登录不再提醒</label><span>持续更新中</span></div>
+    <span id="guideWarning" role="status" class="small"></span>
+  </div>
 </dialog>
 
 <script type="module">
@@ -880,6 +942,45 @@ const stickerSet=[
 function stickerArt(i,size=56){
  return `<svg aria-hidden="true" viewBox="0 0 64 64" width="${size}" stroke="#805445" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">${stickerSet[i][1]}<g fill="#784436" stroke="none"><circle cx="25" cy="31" r="2.2"/><circle cx="39" cy="31" r="2.2"/><path d="M21 36h3m16 0h3" stroke="#fb8e91" stroke-width="3"/></g><path d="M29 35q3 5 6 0" fill="none"/></svg>`;
 }
+// 提醒按房间和成员分开保存。刷新和同步不会重复弹出。
+const guide=$('#guide'),guideMute=$('#guideMute');
+const guideKey=()=> 'workout-guide:'+JSON.stringify([prof.room,prof.name]);
+const guideSession='workout-guide-shown';
+function guideMuted(){
+  try{return localStorage.getItem(guideKey())==='1'}catch{return false}
+}
+function openGuide(){
+  if(!prof||!store||guide.open)return;
+  const animal=currentPet(prof.avatar);
+  const art=pets.some(([id])=>id===animal&&id!=='initial')?animal:'lamb';
+  $('#guidePet').className='pose '+art+'-2';
+  guideMute.checked=guideMuted();
+  $('#guideWarning').textContent='';
+  guide.showModal();guide.scrollTop=0;
+}
+function welcome(){
+  $('#guideOpen').disabled=false;
+  if(guideMuted())return;
+  try{if(sessionStorage.getItem(guideSession)===guideKey())return}catch{}
+  openGuide();
+}
+for(const item of guide.querySelectorAll('[data-art]'))item.insertAdjacentHTML('afterbegin',stickerArt(Number(item.dataset.art),39));
+$('#guideOpen').onclick=openGuide;
+$('#guideOK').onclick=$('#guideClose').onclick=()=>guide.close();
+guide.addEventListener('close',()=>{
+  try{sessionStorage.setItem(guideSession,guideKey())}catch{}
+});
+guideMute.onchange=()=>{
+  try{
+    if(guideMute.checked)localStorage.setItem(guideKey(),'1');
+    else localStorage.removeItem(guideKey());
+    $('#guideWarning').textContent='';
+  }catch{
+    guideMute.checked=guideMuted();
+    $('#guideWarning').textContent='浏览器未能保存提醒偏好。';
+  }
+};
+
 const stickerOf=(from,to,k)=>members[from]?.cheers?.[k]?.[DEMO?'to_'+to:encodeName(to)];
 const stickers=$('#stickers'),garden=$('#garden');
 let recipient,stickerDate;
@@ -951,62 +1052,70 @@ $('#monthNext').onclick=()=>openMonth(addDays(firstDay,32));
 $('#thisMonth').onclick=()=>openMonth(TODAY);
 $('#monthGrid').onclick=e=>{
  const day=e.target.closest('[data-day]');if(!day)return;
- garden.close();cur=day.dataset.day;watchWeek();rerender();$('#cols').scrollLeft=0;
+ garden.close();cur=day.dataset.day;mobileName=prof.name;watchWeek();rerender();
 };
 
-// 桌面端左侧固定自己，右侧独立横向滚动。选择只保存在本浏览器。
+// 电脑左侧固定自己，手机把自己的卡片也放进切换列表。
 const wide=matchMedia('(min-width:761px)'),partner=$('#partner'),pairPicker=$('#pairPicker');
-let pairNames=[],preferred='',loadedPairKey='',pairIndex=0;
+let pairNames=[],preferred='',loadedPairKey='',pairIndex=0,mobileName='';
 function syncPicker(index,remember=false){
-  if(!wide.matches||!pairNames.length)return;
+  if(!pairNames.length)return;
   pairIndex=Math.max(0,Math.min(index,pairNames.length-1));
   const name=pairNames[pairIndex];
   partner.value=name;
   $('#pairFace').innerHTML=memberIcon(name);
-  $('#pairName').textContent=name;
-  if(remember&&preferred!==name){
+  $('#pairName').textContent=name===prof.name?'我自己':name;
+  if(!wide.matches)mobileName=name;
+  else if(remember&&preferred!==name){
     preferred=name;
     try{localStorage.setItem(loadedPairKey,preferred)}catch{}
   }
 }
+function cardPane(){return wide.matches?$('#friends'):$('#cols')}
+function cardStride(pane){
+  const first=pane.firstElementChild;
+  return first?first.getBoundingClientRect().width+parseFloat(getComputedStyle(pane).columnGap):1;
+}
+function trackCards(e){
+  const pane=e.currentTarget;
+  if(pane!==cardPane()||!pane.isConnected||!pairNames.length)return;
+  const index=Math.round(pane.scrollLeft/cardStride(pane));
+  if(index!==pairIndex)syncPicker(index,true);
+  arrows();
+}
 function drawCards(ps){
   const cols=$('#cols');
-  pairNames=ps.slice(1);
-  pairPicker.hidden=!wide.matches||!pairNames.length;
-  if(!wide.matches||!pairNames.length){
-    cols.innerHTML=ps.map(col).join('');
-    return;
-  }
+  pairNames=wide.matches?ps.slice(1):ps;
+  pairPicker.hidden=ps.length<2;
   const key='workout-pair:'+JSON.stringify([prof.room,prof.name]);
   if(loadedPairKey!==key){
-    loadedPairKey=key;preferred='';
+    loadedPairKey=key;preferred='';mobileName='';
     try{preferred=localStorage.getItem(key)||''}catch{}
   }
-  const options=pairNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  const options=pairNames.map(n=>`<option value="${esc(n)}">${esc(n===prof.name?n+'（我）':n)}</option>`).join('');
   if(partner.dataset.list!==options){partner.innerHTML=options;partner.dataset.list=options}
-  syncPicker(pairNames.indexOf(preferred));
-  cols.innerHTML=col(prof.name)+'<div id="friends" aria-label="公开成员">'+pairNames.map(col).join('')+'</div>';
-  const friends=$('#friends');
-  friends.scrollLeft=pairIndex*(friends.clientWidth+20);
-  friends.addEventListener('scroll',()=>{
-    if(!friends.isConnected)return;
-    const index=Math.round(friends.scrollLeft/(friends.clientWidth+20));
-    if(index!==pairIndex)syncPicker(index,true);
-    arrows();
-  },{passive:true});
+  syncPicker(pairNames.indexOf(wide.matches?preferred:mobileName));
+  if(wide.matches&&pairNames.length){
+    cols.innerHTML=col(prof.name)+'<div id="friends" aria-label="公开成员">'+pairNames.map(col).join('')+'</div>';
+    $('#friends').addEventListener('scroll',trackCards,{passive:true});
+  }else cols.innerHTML=ps.map(col).join('');
+  alignCards();
+}
+function alignCards(){
+  const pane=cardPane();
+  if(pane&&pairNames.length>1)pane.scrollLeft=pairIndex*cardStride(pane);
+  arrows();
 }
 function choosePartner(index){
-  const friends=$('#friends');if(!friends)return;
+  if(!pairNames.length)return;
   syncPicker(index,true);
-  friends.scrollLeft=pairIndex*(friends.clientWidth+20);
-  arrows();
+  alignCards();
 }
 partner.onchange=()=>choosePartner(partner.selectedIndex);
 wide.addEventListener('change',()=>{
   if(!prof||!members[prof.name])return;
   $('#cols').scrollLeft=0;rerender(true);
 });
-
 /* ---------- 渲染 ---------- */
 function render(){
   if(!prof||(!DEMO&&!members[prof.name]))return;
@@ -1154,11 +1263,11 @@ $('#confirmEntry').onclick=()=>commitEntry();
 $('#edel').onclick=()=>commitEntry(true);
 function rerender(keepFocus,centerNow=false){
   const f=document.activeElement,id=f&&f.id,pos=f&&f.selectionStart;
-  const cols=$('#cols'),sl=cols.scrollLeft;
+  const cols=$('#cols');
   const positions=new Map();
   for(const pane of cols.querySelectorAll('.tlw'))positions.set(pane.dataset.view,pane.scrollTop);
   render();
-  cols.scrollLeft=sl;
+
   for(const pane of cols.querySelectorAll('.tlw')){
     const line=pane.querySelector('.now');
     if(line&&(centerNow||!positions.has(pane.dataset.view))){
@@ -1171,11 +1280,15 @@ function rerender(keepFocus,centerNow=false){
   if(keepFocus&&id){const el=document.getElementById(id);if(el){el.focus({preventScroll:true});if(pos!=null&&el.setSelectionRange)try{el.setSelectionRange(pos,pos)}catch(e){}}}
 }
 function arrows(){const c=$('#friends')||$('#cols');$('#cl').disabled=c.scrollLeft<=4;$('#cr').disabled=c.scrollLeft+c.clientWidth>=c.scrollWidth-4}
-const step=dir=>{if($('#friends'))return choosePartner(pairIndex+dir);const c=$('#cols'),p=c.querySelector('.pc');c.scrollBy({left:dir*((p?p.offsetWidth:300)+20),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+const step=dir=>{
+  if(wide.matches)return choosePartner(pairIndex+dir);
+  const c=$('#cols');
+  c.scrollBy({left:dir*cardStride(c),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+};
 $('#cl').onclick=()=>step(-1);$('#cr').onclick=()=>step(1);
-$('#cols').addEventListener('scroll',arrows,{passive:true});
-document.addEventListener('keydown',e=>{if(entry.open||$('#album').open||garden.open||stickers.open||!$('#setup').hidden||e.target.closest('input,select,textarea')||e.metaKey||e.altKey||e.ctrlKey)return;if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
-addEventListener('resize',()=>{const pane=$('#friends');if(pane)pane.scrollLeft=pairIndex*(pane.clientWidth+20);arrows()});
+$('#cols').addEventListener('scroll',trackCards,{passive:true});
+document.addEventListener('keydown',e=>{if(guide.open||entry.open||$('#album').open||garden.open||stickers.open||!$('#setup').hidden||e.target.closest('input,select,textarea')||e.metaKey||e.altKey||e.ctrlKey)return;if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
+addEventListener('resize',alignCards);
 
 /* ---------- 交互 ---------- */
 let switching=false;
@@ -1394,6 +1507,7 @@ $('#sform').addEventListener('submit',async e=>{
     const account=await enterRoom({...profile,key},edit);
     saving=true;
     saveProfile(account,remember);
+    if(!edit)try{sessionStorage.removeItem(guideSession)}catch{}
     $('#spin').value='';
     location.reload();
   }catch(err){
@@ -1419,6 +1533,7 @@ $('#sform').addEventListener('submit',async e=>{
     store.join(prof);
     setStatus(store.demo?'演示模式：还没填 Firebase 配置，「小伙伴」「室友」是示例数据':'');
     watchWeek(true);if(store.demo)rerender();
+    welcome();
   }catch(e){
     $('#sroom').value=prof.room;$('#sname').value=prof.name;
     drawSw();fillTz(prof.tz);$('#remember').checked=remembered;
