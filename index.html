@@ -71,7 +71,19 @@ h1{font-size:clamp(38px,6vw,56px)}
 main{max-width:1200px;margin:0 auto;padding:20px max(5vw,16px) 56px}
 .chead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .chead h2{font-size:24px}
-.arrows{display:flex;gap:8px}
+.arrows{display:flex;align-items:center;gap:8px}
+#pairPicker:not([hidden]){display:flex;align-items:center;gap:5px;margin-right:8px;color:var(--mute);font-size:14px;font-weight:600}
+.pairSelect{position:relative;display:flex;align-items:center;gap:8px;background:white;color:var(--ink);height:40px;padding:4px 16px 4px 6px;box-shadow:var(--sh);border-radius:24px;border:1px solid #f5e5e3}
+.pairSelect:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.pairSelect:hover{border-color:#ffb3bc}
+#pairFace{display:grid;place-items:center;width:30px;height:30px;background:#fff5f5;border-radius:50%}
+#pairName{max-width:13em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.pairSelect:after{content:"";width:7px;height:7px;border:solid #a4827c;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-left:6px}
+#partner{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#friends{flex:1;overflow-x:auto;display:flex;align-items:flex-start;gap:20px;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:18px}
+#friends>.pc{flex:0 0 100%;scroll-snap-align:start}
+@media(min-width:761px){#cols:has(#friends){overflow:visible;scroll-snap-type:none;padding-bottom:6px}}
+@media(max-width:760px){#pairPicker:not([hidden]){display:none}}
 .arrows button{border:0;width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font-size:20px}
 .arrows button:disabled{opacity:.35;cursor:default}
 .cols{display:flex;gap:20px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
@@ -133,7 +145,13 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 footer{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px) 40px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 footer button{border:0;background:var(--card);border-radius:14px;min-height:40px;padding:0 14px;box-shadow:var(--sh);font-size:14px}
 </style>
-<main><div class="chead"><h2>今天大家练了什么</h2><div class="arrows"><button id="cl" aria-label="往左看">‹</button><button id="cr" aria-label="往右看">›</button></div></div><div class="cols" id="cols" tabindex="0" aria-label="每个人的记录，可以左右滑动"></div></main>
+<main><div class="chead"><h2>今天大家练了什么</h2><div class="arrows">
+<label id="pairPicker" hidden>想看谁？
+  <span class="pairSelect"><span id="pairFace" aria-hidden="true"></span><span id="pairName" aria-hidden="true"></span>
+    <select id="partner" aria-label="想看谁？"></select>
+  </span>
+</label>
+<button id="cl" aria-label="往左看">‹</button><button id="cr" aria-label="往右看">›</button></div></div><div class="cols" id="cols" tabindex="0" aria-label="每个人的记录，可以左右滑动"></div></main>
 <footer><span class="small" id="room"></span><button id="leave">换房间 / 名字 / 头像 / 时区</button><button id="logout">退出登录</button><button id="restoreOld" hidden>找回旧私密记录</button><span class="small" id="restoreResult" role="status"></span></footer>
 
 <style>
@@ -169,9 +187,14 @@ body:has(.setup:not([hidden]))> :is(header,main,footer){display:none}
 .field:focus-within{border-color:#ff98a5;box-shadow:0 0 0 4px #ffeff2}
 .field input,.field select{border:0;background:transparent;outline:0;font:inherit;font-size:15px;min-height:46px;flex:1;color:var(--ink);padding:0;appearance:none}
 .field select{cursor:pointer;padding-right:34px;padding-left:44px;margin:0 -14px 0 -44px;text-overflow:ellipsis}
-#roomToggle{display:grid;place-items:center;width:40px;height:44px;padding:0;background:none;border:0;margin-right:-10px}
-#roomToggle[aria-expanded=true] svg{transform:rotate(180deg);color:var(--acc)}
-#roomOptions{position:absolute;top:calc(100% + 6px);left:-1px;right:-1px;border:1px solid #f4d8df;background:white;box-shadow:0 8px 20px #93535622;z-index:3;border-radius:15px;padding:5px}
+#roomToggle,#nameToggle{display:grid;place-items:center;width:40px;height:44px;padding:0;background:none;border:0;margin-right:-10px}
+#roomToggle[aria-expanded=true] svg,#nameToggle[aria-expanded=true] svg{transform:rotate(180deg);color:var(--acc)}
+#roomOptions,#nameOptions{position:absolute;top:calc(100% + 6px);left:-1px;right:-1px;border:1px solid #f4d8df;background:white;box-shadow:0 8px 20px #93535622;z-index:3;border-radius:15px;padding:5px}
+#nameOptions{max-height:190px;overflow:auto;overscroll-behavior:contain;color:#805560;font-size:14px;line-height:2;padding:7px}
+#nameOptions [role=option]{display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:11px;padding:6px 10px;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+#nameOptions [aria-selected=true]{background:#fff1f4}
+#nameOptions [role=option]:hover{background:#ffe4ec}
+.nameIcon{width:34px;flex:none;text-align:center}
 #presetRoom{background:#fff1f4;border-radius:11px;padding:11px 14px;color:#964962;cursor:pointer;font-size:15px;font-weight:600}
 #presetRoom:hover{background:#ffe4ec}
 .field svg:last-child{position:absolute;right:14px;pointer-events:none}
@@ -346,7 +369,9 @@ main{padding-top:26px}
 <label for="sroom">房间口令</label><div class="field" id="roomField"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z"/></svg><input type="text" id="sroom" required maxlength="40" placeholder="选择或输入房间口令" autocomplete="off" role="combobox" aria-autocomplete="none" aria-controls="roomOptions" aria-expanded="false">
 <button type="button" id="roomToggle" aria-label="选择房间口令" aria-controls="roomOptions" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
 <div id="roomOptions" role="listbox" aria-label="预设房间" hidden><div role="option" id="presetRoom">真该锻炼了</div></div></div>
-<label for="sname">你的名字</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg><input type="text" id="sname" required maxlength="12" placeholder="怎么称呼你？"></div>
+<label for="sname">你的名字</label><div class="field" id="nameField"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg><input type="text" id="sname" required maxlength="12" placeholder="选择或输入你的名字" autocomplete="off" role="combobox" aria-autocomplete="none" aria-controls="nameOptions" aria-expanded="false">
+<button type="button" id="nameToggle" aria-label="选择房间成员" aria-controls="nameOptions" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+<div id="nameOptions" role="listbox" aria-label="房间成员" hidden></div></div>
 <label for="spin">个人密码</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM12 14v3"/></svg><input type="password" id="spin" required minlength="4" maxlength="40" placeholder="至少 4 位，换设备时用同一个" autocomplete="off"><button type="button" id="eye" aria-label="显示密码"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg></button></div>
 <label for="stz">你的时区</label><div class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-6 6-6 14 0 20 6-6 6-14 0-20Z"/></svg><select id="stz"></select><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div><div class="colorlabel">你的颜色</div><div class="sw" id="sw"></div><label class="remember"><input type="checkbox" id="remember" checked>在此浏览器记住登录</label>
 <div id="loginError" role="alert"></div><button id="go" type="submit">开始运动<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></form></div></div>
@@ -929,6 +954,59 @@ $('#monthGrid').onclick=e=>{
  garden.close();cur=day.dataset.day;watchWeek();rerender();$('#cols').scrollLeft=0;
 };
 
+// 桌面端左侧固定自己，右侧独立横向滚动。选择只保存在本浏览器。
+const wide=matchMedia('(min-width:761px)'),partner=$('#partner'),pairPicker=$('#pairPicker');
+let pairNames=[],preferred='',loadedPairKey='',pairIndex=0;
+function syncPicker(index,remember=false){
+  if(!wide.matches||!pairNames.length)return;
+  pairIndex=Math.max(0,Math.min(index,pairNames.length-1));
+  const name=pairNames[pairIndex];
+  partner.value=name;
+  $('#pairFace').innerHTML=memberIcon(name);
+  $('#pairName').textContent=name;
+  if(remember&&preferred!==name){
+    preferred=name;
+    try{localStorage.setItem(loadedPairKey,preferred)}catch{}
+  }
+}
+function drawCards(ps){
+  const cols=$('#cols');
+  pairNames=ps.slice(1);
+  pairPicker.hidden=!wide.matches||!pairNames.length;
+  if(!wide.matches||!pairNames.length){
+    cols.innerHTML=ps.map(col).join('');
+    return;
+  }
+  const key='workout-pair:'+JSON.stringify([prof.room,prof.name]);
+  if(loadedPairKey!==key){
+    loadedPairKey=key;preferred='';
+    try{preferred=localStorage.getItem(key)||''}catch{}
+  }
+  const options=pairNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if(partner.dataset.list!==options){partner.innerHTML=options;partner.dataset.list=options}
+  syncPicker(pairNames.indexOf(preferred));
+  cols.innerHTML=col(prof.name)+'<div id="friends" aria-label="公开成员">'+pairNames.map(col).join('')+'</div>';
+  const friends=$('#friends');
+  friends.scrollLeft=pairIndex*(friends.clientWidth+20);
+  friends.addEventListener('scroll',()=>{
+    if(!friends.isConnected)return;
+    const index=Math.round(friends.scrollLeft/(friends.clientWidth+20));
+    if(index!==pairIndex)syncPicker(index,true);
+    arrows();
+  },{passive:true});
+}
+function choosePartner(index){
+  const friends=$('#friends');if(!friends)return;
+  syncPicker(index,true);
+  friends.scrollLeft=pairIndex*(friends.clientWidth+20);
+  arrows();
+}
+partner.onchange=()=>choosePartner(partner.selectedIndex);
+wide.addEventListener('change',()=>{
+  if(!prof||!members[prof.name])return;
+  $('#cols').scrollLeft=0;rerender(true);
+});
+
 /* ---------- 渲染 ---------- */
 function render(){
   if(!prof||(!DEMO&&!members[prof.name]))return;
@@ -942,7 +1020,7 @@ function render(){
   for(let i=0;i<7;i++){const k=addDays(mon,i),dd=fromKey(k);
     w+=`<button class="wd${k===TODAY?' today':''}" data-k="${k}" aria-pressed="${k===cur}"><span class="w">周${WD[dd.getDay()]}</span><span class="n">${dd.getMonth()+1}/${dd.getDate()}</span><span class="bars">${people.map(n=>{const m=mins(n,k);return `<i class="c-${colorOf(n)}${m?'':' z'}" style="width:${bw}px;height:${Math.max(4,Math.min(38,m/60*38))}px" title="${esc(n)} ${m} 分钟"></i>`}).join('')}</span></button>`}
   $('#week').innerHTML=w;
-  $('#cols').innerHTML=ps.map(n=>col(n)).join('');
+  drawCards(ps);
   arrows();
 }
 const poses=['趴着休息','运动中','开心庆祝','晚安啦'];
@@ -1092,12 +1170,12 @@ function rerender(keepFocus,centerNow=false){
   }
   if(keepFocus&&id){const el=document.getElementById(id);if(el){el.focus({preventScroll:true});if(pos!=null&&el.setSelectionRange)try{el.setSelectionRange(pos,pos)}catch(e){}}}
 }
-function arrows(){const c=$('#cols');$('#cl').disabled=c.scrollLeft<=4;$('#cr').disabled=c.scrollLeft+c.clientWidth>=c.scrollWidth-4}
-const step=dir=>{const c=$('#cols'),p=c.querySelector('.pc');c.scrollBy({left:dir*((p?p.offsetWidth:300)+20),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+function arrows(){const c=$('#friends')||$('#cols');$('#cl').disabled=c.scrollLeft<=4;$('#cr').disabled=c.scrollLeft+c.clientWidth>=c.scrollWidth-4}
+const step=dir=>{if($('#friends'))return choosePartner(pairIndex+dir);const c=$('#cols'),p=c.querySelector('.pc');c.scrollBy({left:dir*((p?p.offsetWidth:300)+20),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 $('#cl').onclick=()=>step(-1);$('#cr').onclick=()=>step(1);
 $('#cols').addEventListener('scroll',arrows,{passive:true});
 document.addEventListener('keydown',e=>{if(entry.open||$('#album').open||garden.open||stickers.open||!$('#setup').hidden||e.target.closest('input,select,textarea')||e.metaKey||e.altKey||e.ctrlKey)return;if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
-addEventListener('resize',arrows);
+addEventListener('resize',()=>{const pane=$('#friends');if(pane)pane.scrollLeft=pairIndex*(pane.clientWidth+20);arrows()});
 
 /* ---------- 交互 ---------- */
 let switching=false;
@@ -1190,6 +1268,96 @@ roomInput.onkeydown=e=>{
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#roomField'))showRooms(false)});
 $('#roomField').onfocusout=e=>{if(!$('#roomField').contains(e.relatedTarget))showRooms(false)};
+// 只读房间索引和已绑定的资料，不加载打卡、计划或私密路径。
+const nameInput=$('#sname'),nameList=$('#nameOptions'),nameToggle=$('#nameToggle');
+let nameQuery=null,choices=[],highlight=-1,selectedRoom='';
+function closeNames(){
+  nameQuery?.abort();nameQuery=null;choices=[];highlight=-1;
+  nameList.hidden=true;nameList.replaceChildren();
+  nameInput.removeAttribute('aria-activedescendant');
+  for(const el of [nameInput,nameToggle])el.setAttribute('aria-expanded','false');
+}
+async function listProfiles(room,signal){
+  if(DEMO){
+    return Object.keys(localStorage).filter(k=>k.startsWith('together-demo:')&&!k.endsWith(':logs'))
+      .map(k=>parse(localStorage.getItem(k),{})).filter(p=>p.loginBound&&demoAccount({room,name:p.name}) in localStorage);
+  }
+  const base=firebaseConfig.databaseURL+'/workouts/'+await hashKey(room)+'/public';
+  async function read(path){
+    const response=await fetch(base+path,{signal,cache:'no-store'});
+    if(!response.ok)throw Error('读取失败');
+    return response.json();
+  }
+  const ids=Object.keys(await read('.json?shallow=true')||{}).filter(id=>/^u[\w-]{1,220}$/.test(id));
+  const rows=[];
+  for(let start=0;start<ids.length;start+=8){
+    await Promise.all(ids.slice(start,start+8).map(async id=>{
+      if(await read('/'+id+'/bound.json')!==true)return;
+      const p=parse(await read('/'+id+'/profile.json'),null);
+      if(typeof p?.name==='string'&&p.name&&encodeName(p.name)===id)rows.push(p);
+    }));
+  }
+  return rows.sort((a,b)=>a.name.localeCompare(b.name,'zh'));
+}
+function markName(i){
+  highlight=i;
+  for(const [j,node] of Array.from(nameList.children).entries())node.setAttribute('aria-selected',j===i);
+  const el=nameList.children[i];
+  if(el){nameInput.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'})}
+}
+async function openNames(){
+  closeNames();showRooms(false);
+  for(const el of [nameInput,nameToggle])el.setAttribute('aria-expanded','true');
+  nameList.hidden=false;
+  const room=safeId(roomInput.value);
+  if(!room){nameList.textContent='请先选择或输入房间口令';return}
+  const query=nameQuery=new AbortController();
+  nameList.textContent='正在读取成员…';
+  const timeout=setTimeout(()=>query.abort(),9000);
+  try{
+    const rows=await listProfiles(room,query.signal);
+    if(query!==nameQuery||room!==safeId(roomInput.value))return;
+    choices=rows;
+    if(!rows.length){nameList.textContent='还没有已绑定的名字，可以直接输入';return}
+    nameList.innerHTML=rows.map((p,i)=>`<div role="option" id="nickname-${i}" data-index="${i}"><span class="nameIcon">${petIcon(p.avatar,Array.from(p.name)[0])}</span>${esc(p.name)}</div>`).join('');
+    markName(Math.max(0,rows.findIndex(p=>p.name===nameInput.value)));
+  }catch{if(query===nameQuery)nameList.textContent='暂时读不到名单，可以手动输入名字'}
+  finally{clearTimeout(timeout)}
+}
+function chooseName(i){
+  const p=choices[i];if(!p)return;
+  if(nameInput.value!==p.name)$('#spin').value='';
+  nameInput.value=p.name;selectedRoom=safeId(roomInput.value);
+  if(pets.some(([id])=>id===currentPet(p.avatar)))selectPet(p.avatar);
+  if(COLORS.includes(p.color)){pick=p.color;drawSw()}
+  if(typeof p.tz==='string'&&p.tz)fillTz(p.tz);
+  closeNames();updatePasswordField();$('#loginError').textContent='';
+  $('#spin').focus();
+}
+nameInput.onclick=()=>{if(nameList.hidden)openNames()};
+nameToggle.onclick=()=>{nameInput.focus();if(nameList.hidden)openNames();else closeNames()};
+nameInput.oninput=()=>{selectedRoom='';closeNames()};
+nameList.onpointerdown=e=>{if(e.target.closest('[role=option]'))e.preventDefault()};
+nameList.onclick=e=>{const opt=e.target.closest('[role=option]');if(opt)chooseName(+opt.dataset.index)};
+nameInput.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    if(nameList.hidden)openNames();
+    else if(choices.length)markName((highlight+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length);
+  }else if(!nameList.hidden&&e.key==='Enter'){
+    e.preventDefault();chooseName(highlight);
+  }else if(['Escape','Tab'].includes(e.key))closeNames();
+};
+roomInput.addEventListener('input',()=>{
+  closeNames();
+  if(selectedRoom&&selectedRoom!==safeId(roomInput.value)){
+    nameInput.value='';$('#spin').value='';selectedRoom='';
+  }
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#nameField'))closeNames()});
+$('#nameField').onfocusout=e=>{if(!$('#nameField').contains(e.relatedTarget))closeNames()};
+
 const sameIdentity=()=>!!prof?.key&&safeId($('#sroom').value)===prof.room&&safeId($('#sname').value)===prof.name;
 function updatePasswordField(){
   const reuse=sameIdentity();
@@ -1199,7 +1367,7 @@ function updatePasswordField(){
 for(const id of ['#sroom','#sname'])$(id).addEventListener('input',updatePasswordField);
 $('#cancel').onclick=()=>{$('#spin').value='';$('#setup').hidden=true;$('#leave').focus()};
 $('#leave').onclick=()=>{
-  pick=prof.color;selectPet(members[prof.name]?.avatar??prof.avatar??'initial');
+  closeNames();selectedRoom='';pick=prof.color;selectPet(members[prof.name]?.avatar??prof.avatar??'initial');
   if($('#spin').type==='text')$('#eye').click();
   $('#cancel').hidden=false;$('#sroom').value=prof.room;$('#sname').value=prof.name;
   $('#spin').value='';$('#remember').checked=remembered;$('#loginError').textContent='';
