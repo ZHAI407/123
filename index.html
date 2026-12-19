@@ -33,7 +33,14 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 24px}
 h1{font-size:clamp(38px,6vw,56px)}
 .sub{margin:.5em 0 0;color:var(--mute)}
-.who{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.memberStrip{display:flex;align-items:center;gap:6px;width:100%;min-height:36px}
+.who{flex:1;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:18px}
+.who::-webkit-scrollbar{display:none}
+#memberItems{display:flex;width:max-content;gap:6px}
+#memberItems .av{flex:none;white-space:nowrap}
+.memberStrip button{flex:none;border:0;background:#fffc;border-radius:50%;width:30px;height:30px;padding:0;font:800 22px/1 var(--num);color:#895c56}
+.memberStrip button:disabled{opacity:.45;cursor:default}
+.memberStrip button:hover:not(:disabled){background:white}
 .av{display:inline-flex;align-items:center;gap:8px;background:#fffc;border-radius:99px;padding:4px 12px 4px 4px;font-size:15px}
 .av i{width:30px;height:30px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-style:normal;font-family:var(--hd);font-size:16px;color:var(--cd)}
 .nav{display:flex;align-items:center;gap:8px;background:#fffa;border-radius:20px;padding:6px}
@@ -58,7 +65,11 @@ h1{font-size:clamp(38px,6vw,56px)}
   <div class="hrow">
     <div>
       <h1 class="brand">一起动起来</h1><div class="runners"></div>
-      <div class="who" id="who"></div>
+      <div class="memberStrip" id="memberStrip">
+        <button id="memberBack" aria-label="向左查看成员" aria-controls="who" hidden>‹</button>
+        <div class="who" id="who" role="region" aria-label="房间成员"><div id="memberItems"></div></div>
+        <button id="memberMore" aria-label="向右查看成员" aria-controls="who" hidden>›</button>
+      </div>
     </div>
     <div class="nav"><button id="calendar" aria-label="打开我的运动月历" title="我的运动月历" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="23" rx="6" fill="#fff9ef" stroke="#915e52" stroke-width="1.6"/><path d="M4 13V11Q4 7 9 7H23Q28 7 28 11V13" fill="#ffa6b6"/><path d="M10 4v5m12-5v5" stroke="#915e52" stroke-linecap="round" stroke-width="3"/><path d="M10 17h1m5 0h1m5 0h1M10 23h1m5 0h1" stroke="#a37870" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="23" r="3" fill="#ff889e"/></svg></button><button id="prev" aria-label="前一天">‹</button><span id="dlabel">今天</span><button id="next" aria-label="后一天">›</button><button id="today">今天</button></div>
   </div>
@@ -222,7 +233,7 @@ body:has(.setup:not([hidden]))> :is(header,main,footer){display:none}
 .hrow{position:relative;align-items:center;min-height:142px;display:grid;grid-template-columns:1fr auto;gap:18px}
 .hrow>div:first-child{padding-right:clamp(195px,24vw,300px)}
 .hero .runners{width:clamp(190px,23vw,290px);bottom:50%;transform:translateY(50%);height:155px;left:43%}
-.who{margin-top:22px;gap:6px}
+.memberStrip{margin-top:22px}
 .av{font-size:13px;padding:3px 10px 3px 3px;overflow-wrap:anywhere}
 .av i{flex:none}
 .nav{gap:5px;border:1px solid #fffd;border-radius:24px}
@@ -271,11 +282,11 @@ main{padding-top:26px}
 .pb{padding:14px}
 }
 @media(max-width:850px){
-.hrow{display:flex;flex-direction:column;align-items:stretch;gap:14px}
-.hrow>div:first-child{padding-right:0}
+.hrow{display:flex;flex-flow:column nowrap;align-items:stretch;gap:14px}
+.hrow>div:first-child{padding-right:0;width:100%}
 .hero .brand{font-size:36px}
 .hero .runners{right:0;top:-8px;left:auto;transform:none;width:40%;height:92px;background-position:right top}
-.who{padding-top:20px}
+.memberStrip{padding-top:20px}
 .nav{align-self:center}
 .week{gap:5px}
 }
@@ -316,12 +327,12 @@ main{padding-top:26px}
 .chead h2{font-size:20px}
 }
 @media(min-width:851px){
-.hrow{grid-template-columns:1fr 24% auto}
+.hrow{grid-template-columns:minmax(0,1fr) 24% auto}
 .hrow>div:first-child{padding:0}
 .hero .runners{left:auto;right:0;width:100%;max-height:100%;background-position:center}
 .hrow>div:first-child{display:contents}
-.hrow .brand,.hrow .who{grid-column:1}
-.hrow .who{margin:0;align-self:start}
+.hrow .brand,.hrow .memberStrip{grid-column:1}
+.hrow .memberStrip{margin:0;align-self:start}
 .hrow .brand{align-self:end}
 .hrow .runners,.hrow .nav{grid-row:1/3}
 .hrow .runners{grid-column:2;position:relative;bottom:auto;transform:none;height:135px}
@@ -1116,12 +1127,45 @@ wide.addEventListener('change',()=>{
   if(!prof||!members[prof.name])return;
   $('#cols').scrollLeft=0;rerender(true);
 });
+// 页头成员栏独立滚动，名单不变时保留滚动位置。
+const strip=$('#memberStrip'),roster=$('#who'),rosterItems=$('#memberItems');
+const backMembers=$('#memberBack'),moreMembers=$('#memberMore');
+function updateMemberButtons(){
+  backMembers.disabled=roster.scrollLeft<=1;
+  moreMembers.disabled=roster.scrollLeft+roster.clientWidth>=roster.scrollWidth-1;
+}
+function fitMembers(){
+  const overflow=rosterItems.scrollWidth>strip.clientWidth+1;
+  backMembers.hidden=moreMembers.hidden=!overflow;
+  roster.tabIndex=overflow?0:-1;
+  updateMemberButtons();
+}
+function pageMembers(direction){
+  roster.scrollBy({left:direction*roster.clientWidth*.85,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+backMembers.onclick=()=>pageMembers(-1);
+moreMembers.onclick=()=>pageMembers(1);
+roster.addEventListener('scroll',updateMemberButtons,{passive:true});
+strip.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();e.stopPropagation();pageMembers(e.key==='ArrowLeft'?-1:1);
+  }
+});
+const memberSizer=new ResizeObserver(fitMembers);
+memberSizer.observe(strip);memberSizer.observe(rosterItems);
+let previousMembers='';
+
 /* ---------- 渲染 ---------- */
 function render(){
   if(!prof||(!DEMO&&!members[prof.name]))return;
   const ps=shown(),hid=others().filter(n=>members[n].visible===false);
-  $('#who').innerHTML=ps.map(n=>`<span class="av c-${colorOf(n)}"><i>${memberIcon(n)}</i>${esc(n)}${n===prof.name?'（我'+(myPublic?'':' · 私密')+'）':''}</span>`).join('')
+  const badges=ps.map(n=>`<span class="av c-${colorOf(n)}"><i>${memberIcon(n)}</i>${esc(n)}${n===prof.name?'（我'+(myPublic?'':' · 私密')+'）':''}</span>`).join('')
     +hid.map(n=>`<span class="av lock c-${colorOf(n)}"><i>${memberIcon(n)}</i>${esc(n)} · 私密中</span>`).join('');
+  if(previousMembers!==badges){
+    previousMembers=badges;
+    rosterItems.innerHTML=badges;
+    fitMembers();
+  }
   const d=fromKey(cur);
   $('#dlabel').textContent=(cur===TODAY?'今天 · ':'')+(d.getMonth()+1)+'月'+d.getDate()+'日 周'+WD[d.getDay()];
   const people=ps.filter(n=>n!==prof.name||myPublic);
