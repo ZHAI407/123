@@ -502,10 +502,11 @@ dialog button:hover,.cheer:hover,#calendar:hover{background:#ffe1e6}
 #entry .ty:hover{filter:brightness(.97)}
 #entry .ty[aria-pressed=true]{box-shadow:inset 0 0 0 2px #895856}
 #entry .ty[aria-pressed=true]:before{content:"✓ ";font-weight:800}
-.timepair{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px;background:#fff1ed;border-radius:18px}
-.timepair label{flex:1;font-size:13px;color:#835b56}
-.timepair select{display:block;width:100%;margin-top:4px;border:0;color:var(--ink);background:white;border-radius:11px;padding:8px 5px;font:800 17px var(--num)}
-#duration{font-size:13px;font-weight:600;white-space:nowrap;color:#a34559}
+.timepair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-bottom:16px;padding:12px;background:#fff1ed;border-radius:18px;font-size:13px;color:#835b56;text-align:center}
+.timepair .clockpick{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px;margin-top:4px}
+.timepair select{appearance:none;min-width:0;width:100%;border:0;color:var(--ink);background:white;border-radius:11px;padding:0;height:42px;text-align:center;text-align-last:center;font:800 17px var(--num);cursor:pointer}
+.timepair select:disabled{opacity:.65}
+#duration{grid-column:1/-1;font-weight:600;color:#a34559}
 #entry .completed{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:40px;font-size:15px;cursor:pointer}
 #entry .completed input{width:20px;height:20px;margin:0;accent-color:#389673}
 .entryActions{display:flex;gap:8px;margin-top:12px}
@@ -520,9 +521,9 @@ dialog button:hover,.cheer:hover,#calendar:hover{background:#ffe1e6}
   <div class="dialoghead"><h2 id="entryTitle">新增锻炼</h2><button id="entryX" aria-label="关闭">×</button></div>
   <div id="entryInfo"></div>
   <div class="timepair">
-    <label>开始时间<select id="es"></select></label>
-    <label>结束时间<select id="ee"></select></label>
-    <span id="duration"></span>
+    <div>开始时间<div class="clockpick"><select id="es" aria-label="开始小时"></select>:<select id="esm" aria-label="开始分钟"></select></div></div>
+    <div>结束时间<div class="clockpick"><select id="ee" aria-label="结束小时"></select>:<select id="eem" aria-label="结束分钟"></select></div></div>
+    <span id="duration" aria-live="polite"></span>
   </div>
   <strong>锻炼类型</strong>
   <div class="types" id="entryTypes" role="group" aria-label="锻炼类型"></div>
@@ -576,7 +577,7 @@ dialog button:hover,.cheer:hover,#calendar:hover{background:#ffe1e6}
   </div>
   <ul class="guideList">
     <li data-art="2"><div><strong>定个小计划</strong><p>点「编辑计划」调整清单，完成一项就勾一项。</p></div></li>
-    <li data-art="5"><div><strong>记录一次锻炼</strong><p>点「新增锻炼」，选好时间和类型后点「确认保存」。勾选「已完成锻炼」才会累计分钟数。</p></div></li>
+    <li data-art="5"><div><strong>记录一次锻炼</strong><p>点「新增锻炼」，起止时间可以精确到分钟。选好类型后点「确认保存」。勾选「已完成锻炼」才会累计分钟数。</p></div></li>
     <li data-art="0"><div><strong>回看运动日历</strong><p>点日期旁的小日历查看整月记录。时间轴上的粉线标出每个人的当地时间。</p></div></li>
     <li data-art="1"><div><strong>和朋友一起打卡</strong><p><span class="guideDesktop">用「想看谁？」选择并排查看的朋友。</span><span class="guideMobile">点「想看谁？」直达好友卡片，也可以左右滑动或点箭头切换。</span>双方公开时可以互送贴纸。选「只有我看」就能隐藏自己的记录。</p></div></li>
   </ul>
@@ -622,7 +623,6 @@ const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d
 const addDays=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
 const monOf=k=>addDays(k,-((fromKey(k).getDay()+6)%7));
 const tcolor=t=>TYPES.find(([label])=>label===typeLabel(t))?.[1]??(['步行','有氧运动'].includes(typeLabel(t))?'sky':['核心训练','靠墙静蹲'].includes(typeLabel(t))?'sun':'pink');
-const snap=m=>Math.min(T1,Math.max(T0,Math.round(m/15)*15));
 const TZS=[['America/New_York','美东时间'],['America/Chicago','美中时间'],['America/Denver','美山地时间'],['America/Los_Angeles','美西时间'],['America/Toronto','多伦多时间'],['Asia/Shanghai','北京时间'],['Asia/Hong_Kong','香港时间'],['Asia/Taipei','台北时间'],['Asia/Singapore','新加坡时间'],['Asia/Tokyo','东京时间'],['Asia/Seoul','首尔时间'],['Europe/London','伦敦时间'],['Europe/Paris','巴黎时间'],['Europe/Berlin','柏林时间'],['Australia/Sydney','悉尼时间']];
 const LOCALTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York'}catch(e){return 'America/New_York'}})();
 const tzLabel=tz=>(TZS.find(x=>x[0]===tz)||[tz,tz.split('/').pop().replace(/_/g,' ')+' 时间'])[1];
@@ -1202,7 +1202,20 @@ $('#cols').addEventListener('click',e=>{
 function col(n){
   const me=n===prof.name,day=peek(n,cur),c=colorOf(n);
   const tasks=planHTML(n,me,day);
-  const blocks=(day.b||[]).map(x=>{const top=(x.s-T0)/60*H,ht=Math.max(22,(x.e-x.s)/60*H);return `<div class="blk ty-${tcolor(x.t)}${x.d?' done':''}" style="top:${top}px;height:${ht}px"><button class="bo"${me?` data-id="${esc(x.id)}"`:' tabindex="-1"'}><span class="t">${fmt(x.s)}–${fmt(x.e)}</span><b>${esc(typeLabel(x.t))}</b>${x.n?'<span>'+esc(x.n)+'</span>':''}</button><button class="btk"${me?` data-tk="${esc(x.id)}" aria-label="编辑完成状态"`:' tabindex="-1" aria-hidden="true"'}>✓</button></div>`}).join('');
+  // Keep short entries tappable, including consecutive entries near midnight.
+  const layout=(day.b||[]).map(x=>({x,top:(x.s-T0)/60*H,ht:Math.max(32,(x.e-x.s)/60*H)})).sort((a,b)=>a.top-b.top);
+  let bottom=0;
+  for(const item of layout){
+    item.top=Math.max(item.top,bottom);
+    bottom=item.top+item.ht+2;
+  }
+  let limit=(T1-T0)/60*H;
+  for(let i=layout.length-1;i>=0;i--){
+    const item=layout[i];
+    item.top=Math.max(0,Math.min(item.top,limit-item.ht));
+    limit=item.top-2;
+  }
+  const blocks=layout.map(({x,top,ht})=>{return `<div class="blk ty-${tcolor(x.t)}${x.d?' done':''}" style="top:${top}px;height:${ht}px"><button class="bo"${me?` data-id="${esc(x.id)}"`:' tabindex="-1"'}><span class="t">${fmt(x.s)}–${fmt(x.e)}</span><b>${esc(typeLabel(x.t))}</b>${x.n?'<span>'+esc(x.n)+'</span>':''}</button><button class="btk"${me?` data-tk="${esc(x.id)}" aria-label="编辑完成状态"`:' tabindex="-1" aria-hidden="true"'}>✓</button></div>`}).join('');
   let extra='';
   const tn=tzNow(tzOf(n));if(cur===tn.key&&tn.min>=T0)extra+=`<div class="now" style="top:${(tn.min-T0)/60*H}px"></div>`;
   const tzl=`<span class="tzl">${esc(tzLabel(tzOf(n)))} · 现在 ${fmt(tn.min)}</span>`;
@@ -1227,13 +1240,25 @@ function addPlan(){const el=$('#padd');const t=el&&el.value.trim();if(!t)return;
 // 草稿只保留在弹窗中，不加入日期对象，也不会被计划打卡一起保存。
 const entry=$('#entry');
 let draft=null,entryBusy=false;
-const times=(start,end)=>Array.from({length:1+(end-start)/15},(_,i)=>{
-  const t=start+i*15;return `<option value="${t}">${fmt(t)}</option>`;
-}).join('');
+const timeOptions=count=>Array.from({length:count},(_,i)=>
+  `<option value="${i}">${String(i).padStart(2,'0')}</option>`).join('');
+$('#es').innerHTML=timeOptions(24);
+$('#ee').innerHTML=timeOptions(25);
+$('#esm').innerHTML=$('#eem').innerHTML=timeOptions(60);
+function readTime(id){
+  return Number($(id).value)*60+Number($(id+'m').value);
+}
+function setTime(id,minutes){
+  $(id).value=Math.floor(minutes/60);
+  $(id+'m').value=minutes%60;
+}
 function updateEntry(){
-  const length=Number($('#ee').value)-Number($('#es').value);
-  $('#duration').textContent=length+' 分钟';
-  $('#confirmEntry').disabled=!draft.type||length<30||entryBusy;
+  const midnight=$('#ee').value==='24';
+  if(midnight)$('#eem').value=0;
+  $('#eem').disabled=midnight;
+  const length=readTime('#ee')-readTime('#es');
+  $('#duration').textContent=length>0?length+' 分钟':'结束时间要晚于开始时间';
+  $('#confirmEntry').disabled=!draft.type||length<=0||entryBusy;
   for(const b of $('#entryTypes').children)b.setAttribute('aria-pressed',b.dataset.ty===draft.type);
 }
 function openEntry(id,flip=false){
@@ -1241,15 +1266,13 @@ function openEntry(id,flip=false){
   const original=id?peek(prof.name,cur).b.find(b=>b.id===id):null;
   if(id&&!original)return;
   const now=tzNow(prof.tz);
-  const start=original?.s??Math.min(T1-30,Math.max(T0,cur===now.key?Math.ceil(now.min/15)*15:1080));
+  const start=original?.s??(cur===now.key?now.min:1080);
   draft={date:cur,pub:myPublic,original:original?{...original}:null,type:typeLabel(original?.t)||'',id:id||crypto.randomUUID()};
   $('#entryTitle').textContent=id?'编辑锻炼':'新增锻炼';
   $('#entryInfo').textContent=cur+' · '+tzLabel(prof.tz)+' · '+(myPublic?'公开给房间':'只有我看');
-  $('#es').innerHTML=times(T0,T1-30);
-  $('#es').value=Math.min(T1-30,start);
-  const minEnd=Number($('#es').value)+30;
-  $('#ee').innerHTML=times(minEnd,T1);
-  $('#ee').value=Math.max(minEnd,original?.e??minEnd);
+  draft.followStart=!original;
+  setTime('#es',start);
+  setTime('#ee',original?.e??Math.min(start+30,T1));
   const choices=draft.type&&!TYPES.some(([name])=>name===draft.type)?[...TYPES,[draft.type,tcolor(draft.type)]]:TYPES;
   $('#entryTypes').innerHTML=choices.map(([name,color])=>`<button class="ty ty-${color}" data-ty="${esc(name)}">${esc(name)}</button>`).join('');
   $('#note').value=original?.n||'';
@@ -1258,11 +1281,14 @@ function openEntry(id,flip=false){
   $('#entryError').textContent='';
   updateEntry();entry.showModal();entry.scrollTop=0;
 }
-$('#es').onchange=()=>{
-  const prev=Number($('#ee').value),min=Number($('#es').value)+30;
-  $('#ee').innerHTML=times(min,T1);$('#ee').value=Math.max(prev,min);updateEntry();
+$('#es').onchange=$('#esm').onchange=()=>{
+  if(draft.followStart)setTime('#ee',Math.min(readTime('#es')+30,T1));
+  updateEntry();
 };
-$('#ee').onchange=updateEntry;
+$('#ee').onchange=$('#eem').onchange=()=>{
+  draft.followStart=false;
+  updateEntry();
+};
 $('#entryTypes').onclick=e=>{
   const b=e.target.closest('[data-ty]');if(!b)return;
   draft.type=b.dataset.ty;updateEntry();
@@ -1285,8 +1311,8 @@ async function commitEntry(remove=false){
     if(!original||!confirm('确定删除这段锻炼吗？'))return;
     blocks.splice(i,1);
   }else{
-    const s=Number($('#es').value),e=Number($('#ee').value);
-    if(!type||s<T0||e>T1||e-s<30)return;
+    const s=readTime('#es'),e=readTime('#ee');
+    if(!type||!Number.isInteger(s)||!Number.isInteger(e)||s<T0||e>T1||e<=s)return;
     const x={id,s,e,t:original&&typeLabel(original.t)===type?original.t:type,n:$('#note').value.trim(),d:$('#edone').checked};
     if(i<0)blocks.push(x);else blocks[i]=x;
   }
